@@ -1,0 +1,52 @@
+#options button{padding-block:.5vw}
+#options #tapeMenu strong{color:#98f0d3}
+#tapes{--hot:#ffd15c;--glint:#62f1dd;width:75vw;max-height:96vh;overflow:hidden;color:#fffaeb;padding:1.45vw 2vw;background:linear-gradient(140deg,#193755,#0a1329 50%,#101c31);border:.16vw solid var(--glint);box-shadow:0 0 0 .36vw #030517,0 .7vw 4vw black}
+#tapes::backdrop{background:#010515de}
+#tapes.dark{--glint:#c6a3ff;--hot:#ff9579;background:linear-gradient(145deg,#351d44,#110e22 60%,#1e182a)}
+#tapes header,#tapeInfo{display:flex;align-items:center;gap:1.2vw}
+#tapes header{border-bottom:.1vw solid #658098;padding-bottom:1vw;margin-bottom:1.2vw}
+#tapes h2{font:1.55vw Pixel;color:var(--hot);text-shadow:0 .19vw #943934;margin:0}
+#tapeScore,#tapeBack,#tapeKeys{font:.81vw/1.6 Pixel;color:var(--glint)}
+#tapeBack{margin-left:auto}
+#rack:not([hidden]){display:grid;grid-template-columns:repeat(5,1fr);gap:1.3vw 1vw;padding:.7vw 0}
+#rack button{height:9.8vw;position:relative;display:grid;justify-items:center;align-content:center;background:repeating-linear-gradient(#191d27 0 .22vw,#12141d .23vw .34vw);border:.28vw solid #050813;border-radius:.35vw;box-shadow:0 .23vw #374254;gap:.44vw;color:#bac4ce}
+#rack button:focus,#rack button:hover,#tapeBack:focus{outline:.22vw solid var(--hot);outline-offset:.18vw}
+#rack b{font:.81vw Pixel;letter-spacing:.08vw;background:#ded6be;color:#13152b;width:86%;padding:.38vw 0;border-bottom:.32vw solid var(--band)}
+#rack i{display:flex;justify-content:space-between;width:77%;background:#080c17;border:.12vw solid #3e4c5e;border-radius:2vw;padding:.2vw}
+#rack i:before,#rack i:after{content:'';width:2.05vw;height:2.05vw;background:radial-gradient(circle,#090f18 18%,transparent 20% 49%,#8394a9 50%),repeating-conic-gradient(#ced4d9 0 22deg,#2a3346 23deg 59deg);border-radius:50%}
+#rack span{font:600 1.31vw Score;letter-spacing:.06vw}
+#rack [data-state=clear] span{color:#ffe273}
+#rack [data-state=found] span{color:#79ffcc}
+#tube:not([hidden]){display:block;width:59vw;height:29.5vw;margin:auto;image-rendering:pixelated;box-shadow:0 0 0 .25vw #040916,0 0 0 .35vw #637086;border-radius:.65vw}
+#tapeInfo{margin:1.2vw 0 .7vw;padding:1vw 1.3vw;min-height:5.7vw;background:#020818ac;border-left:.25vw solid var(--hot)}
+#tapeInfo strong{font:2.22vw Race;color:var(--hot);flex:none}
+#tapeInfo span{font:600 1.64vw/1.15 Score;color:#e5f4ff}
+#tapeKeys{text-align:center}
+#tapes [hidden]{display:none}
+#tapes button:hover{color:var(--hot)}
+#tapes .tapePad{font:bold 1.5vw monospace;padding:0 1vw;margin:0 .2vw;background:#233653;color:#fff}
+#tapePad{text-align:center;margin-top:.48vw}
+#tapes:has(#rack:not([hidden])) #tapePad{display:none}
+#huntBar{position:absolute;bottom:0;left:0;right:0;padding:1vw;background:#050d1c;color:#ffe980;text-align:center;font:600 2vw Score;z-index:6}
+main.hunting .aim{outline:.32vw solid gold;outline-offset:-.24vw;box-shadow:0 0 2vw #ffae34;z-index:3}
+main.hunting nav button:focus:before,main.hunting nav button:focus:after{display:none}
+main:not(.library) nav{align-items:flex-end;background:linear-gradient(#110d16,#01040c 32%)}
+main:not(.library) nav button{flex:var(--weight) 1 0;height:var(--rise)}
+main:not(.inputs) nav button{
+ border-radius:var(--radius) var(--radius) 0 0;
+ box-shadow:inset .2vw 0 .15vw #0009,inset -.24vw 0 .22vw #000b,0 -.12vw .12vw var(--trim);
+}
+.crest{position:absolute;pointer-events:none;bottom:99.4%;left:5%;width:90%;color:var(--trim);filter:drop-shadow(0 0 .25vw #030305)}
+.crest svg{display:block;width:100%}
+.night .crest{filter:brightness(.68) saturate(.75)}
+main:not(.library) nav button:focus:after{top:-4vw;z-index:4}
+main:not(.library) nav button:focus:before{z-index:2}
+main:not(.inputs) nav button:focus .crest{filter:drop-shadow(0 0 .28vw var(--trim))}
+main:not(.inputs) .frontScreen{outline:.09vw solid var(--trim)}
+main:not(.library) nav button:nth-child(2) .frontScreen{inset:24% 6.5% 40.5%;border-radius:17%}
+main:not(.library) nav button:nth-child(3) .frontScreen{inset:24% 7% 40%;border-radius:4%}
+main:not(.library) nav button:nth-child(5) .frontScreen{border-radius:22%}
+main:not(.library) nav button:nth-child(6) .frontScreen{inset:24% 6% 41%;border-radius:10%}
+main:not(.library) nav button:nth-child(7) .frontScreen{inset:24.5% 7.5% 40%;border-radius:8%}
+main.library:not(.inputs) nav button{flex-basis:var(--wide);height:var(--tall)}
+main.library:not(.inputs) nav{align-items:flex-end;padding-bottom:2.5vw}

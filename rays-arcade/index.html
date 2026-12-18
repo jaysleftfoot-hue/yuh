@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rays Arcade</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="arcade.css"><link rel="stylesheet" href="office.css">
+<link rel="stylesheet" href="tapes.css"><link rel="stylesheet" href="console.css"></head>
+<body>
+<main>
+<h1>MY APPS</h1>
+<button id="cycle" tabindex="-1">▲ CHANGE CABINET</button>
+<nav aria-label="TV shortcuts">
+<button aria-label="YouTube" data-id="youtube.leanback"></button>
+<button aria-label="HDMI 2" data-id="com.webos.app.hdmi2"></button>
+<button aria-label="Live TV" data-id="com.webos.app.livetv"></button>
+<button aria-label="MLB" data-id="mlb"></button>
+<button aria-label="Prime Video" data-id="amazon"></button>
+<button aria-label="My Apps" data-id="library"></button>
+<button aria-label="Netflix" data-id="netflix"></button>
+<button aria-label="Glasshouse IPTV" data-id="com.tvweb.iptv"></button>
+</nav>
+<button id="switch" tabindex="-1">▼ HDMI INPUTS</button>
+<button id="lg" tabindex="-1" data-id="com.webos.app.home">BACK • LG HOME</button>
+<div id="label"></div><div id="message" role="status" hidden></div>
+<button id="settings" tabindex="-1" aria-haspopup="dialog">▲ SETTINGS</button>
+<button class="painting" id="tour" aria-label="St. Pete gallery" tabindex="-1"></button>
+<button class="painting" id="east" aria-label="St. Pete gallery" tabindex="-1"></button>
+<button id="door" aria-label="Night Shift service door" tabindex="-1"></button>
+<button id="visitor" aria-label="Day Shift guard" tabindex="-1"></button>
+<time id="clock" hidden></time>
+<button id="bonus" tabindex="-1">◆ EXTRAS</button>
+</main>
+<dialog id="gallery">
+  <div id="print"></div>
+  <small id="edition"></small><h2></h2><p></p>
+  <button>◀ PREV</button><button id="inspect">INSPECT</button><button>NEXT ▶</button>
+  <button id="closeGallery">‹ Back</button>
+</dialog>
+<dialog id="options" aria-labelledby="settings-title">
+  <header><h2 id="settings-title">SETTINGS</h2><small class="lamp"></small></header>
+  <div class="deck"><div id="routes">
+  <button data-room="classic"><strong>Day Shift</strong><span>Rays pizza party</span></button>
+  <button data-room="night"><strong>Night Shift</strong><span>18+ • Horror, blood and gore</span></button>
+  <button id="tvMenu"><strong>TV options</strong><span>Launcher preferences</span></button>
+  <button id="viewLog"><strong>Secret files</strong><span>0 / 8 found</span></button>
+  <button id="tapeMenu"><strong>Lost tapes</strong><span>Hidden mini-games</span></button>
+  <button id="viewExtras"><strong>Arcade Extras</strong><span>Cabinet challenges</span></button>
+  <button id="motion"><strong>Attract mode</strong><span>On</span></button>
+  <button id="viewCards"><strong>St. Pete gallery</strong><span>Paintings &amp; postcards</span></button>
+  </div>
+  <aside id="scene"><div class="glass"></div><small></small><h3></h3><p></p></aside></div>
+  <footer><kbd>▲ ▼</kbd> Select <kbd>OK</kbd> Choose <button id="cancel">‹ Back</button></footer>
+</dialog>
+<dialog id="tv" aria-labelledby="tvHeading">
+  <header><h2 id="tvHeading">TV OPTIONS</h2><small class="lamp"></small></header>
+  <div class="deck"><div id="switches"></div>
+  <aside id="readout"><div class="glass"><div id="dial"></div><b></b><div id="segments"></div></div>
+  <small>CONTROL GUIDE</small><h3></h3><p id="tvHelp"></p></aside></div>
+  <footer><kbd>▲ ▼</kbd> Select <kbd>◂ ▸</kbd> Change <kbd>OK</kbd> Cycle <button class="exit">‹ Back</button></footer>
+</dialog>
+<dialog id="files" aria-labelledby="fileHeading">
+  <header><h2 id="fileHeading">SECRET FILES</h2><strong id="fileCount"></strong>
+    <button id="dayFiles">DAY</button><button id="nightFiles">NIGHT</button><button class="exit">‹ Back</button></header>
+  <section id="viewer">
+    <div id="photo"></div>
+    <article><small id="fileState"></small><h3 id="fileTitle"></h3><p id="fileText"></p></article>
+  </section>
+  <section id="drawers"></section>
+  <footer>◀ ▶ BROWSE &nbsp; ▲ ▼ SHIFT &nbsp; OK ENLARGE &nbsp; BACK CLOSE</footer>
+</dialog>
+<dialog id="extras" aria-labelledby="extrasTitle">
+  <header><h2 id="extrasTitle">ARCADE EXTRAS</h2><div id="shiftName"></div><button id="leave">‹ Back</button></header>
+  <section id="stage">
+    <div id="monitor"></div>
+    <div id="details">
+      <small id="gameName"></small>
+      <h3 id="prize"></h3>
+      <strong id="challengeName"></strong>
+      <p id="gameStatus" role="status"></p>
+    </div>
+  </section>
+  <div id="counter">EASTER EGGS <button id="secret"></button><span id="count"></span></div>
+  <div id="gameGrid"></div>
+  <section id="challenge" hidden>
+    <div id="meter"><div id="zone"></div><div id="ball"></div></div>
+    <div id="pads"><button>←</button><button>↑</button><button>↓</button><button>→</button></div>
+    <button id="play"></button>
+  </section>
+</dialog>
+<dialog id="tapes" aria-labelledby="tapeTitle">
+<header><h2 id="tapeTitle"></h2><span id="tapeScore"></span><button id="tapeBack">‹ Back</button></header>
+<section id="rack"></section><canvas id="tube" width="320" height="160"></canvas>
+<section id="tapeInfo"><strong></strong><span></span></section><footer id="tapeKeys"></footer>
+</dialog>
+<script src="portraits.js"></script>
+<script src="launcher.js"></script>
+<script src="cabinets.js"></script>
+<script src="extras.js"></script>
+<script src="office.js"></script>
+<script src="reels.js"></script><script src="tapes.js"></script>
+<script src="console.js"></script></body></html>
