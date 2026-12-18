@@ -55,10 +55,28 @@ dock.forEach((item, index) => {
   item.append(screen);
 });
 const screens=dock.map(item=>item.querySelector('.frontScreen'));
-let screenShift='', frontIndex=-1, frontTimer;
+let screenShift='', frontIndex=-1, frontTimer, lastFrontMove=-1e9;
 // A fresh copy of a loop starts on its first frame, which is the still; local files cost nothing to reopen.
 const freshLoops=location.protocol==='file:';
 let screenLoad=0;
+// Each screen keeps one decoded, never-shown copy of its loop waiting, so landing on a
+// cabinet starts its screen in the same frame instead of after a fetch and a decode.
+const primed=[];
+let primeTimer;
+function prime(index) {
+  const path='front-'+screenShift+index+'.gif';
+  if (primed[index]?.path===path) return;
+  const entry={path,url:freshLoops ? path+'?'+(++screenLoad) : path,ready:false};
+  primed[index]=entry;
+  const img=new Image();
+  img.src=entry.url;
+  entry.img=img;
+  img.decode().then(()=>{ entry.ready=true; },()=>{ if (primed[index]===entry) primed[index]=null; });
+}
+function primeSoon() {
+  clearTimeout(primeTimer);
+  primeTimer=setTimeout(()=>{ if (screenShift) screens.forEach((_,i)=>prime(i)); },300);
+}
 function setScreen(index,animated) {
   const screen=screens[index];
   const path='front-'+screenShift+index+(animated?'.gif':'.png');
@@ -66,6 +84,15 @@ function setScreen(index,animated) {
   screen.dataset.file=path;
   if (!animated) {
     screen.style.backgroundImage='url('+path+')';
+    return;
+  }
+  // A primed copy is decoded and has never been painted, so it starts on frame 0 at once.
+  const ready=primed[index];
+  if (ready?.path===path && ready.ready) {
+    primed[index]=null;
+    screen.dataset.loop=ready.url;
+    screen.style.backgroundImage='url('+ready.url+')';
+    primeSoon();
     return;
   }
   // Keep the still up until the loop is decoded, so the screen never flashes empty.
@@ -91,12 +118,19 @@ function syncFrontRow() {
   if (screenShift!==shift) {
     screenShift=shift;
     screens.forEach((_,i)=>setScreen(i,false));
+    primeSoon();
   } else if (frontIndex>=0) setScreen(frontIndex,false);
   frontIndex=next;
-  // Skip decoding machines the remote or pointer just passes over.
-  if (next>=0) frontTimer=setTimeout(()=>{
+  if (next<0) return;
+  // A single press starts the screen at once. While a held button sweeps the row,
+  // wait until it rests so passing cabinets cost nothing.
+  const now=performance.now();
+  const sweeping=now-lastFrontMove<150;
+  lastFrontMove=now;
+  if (!sweeping) return setScreen(next,true);
+  frontTimer=setTimeout(()=>{
     if (next===focusedFront() && shift===shiftId()) setScreen(next,true);
-  },180);
+  },150);
 }
 // Run after focus() returns, so the screen swap joins the frame's one style pass
 // instead of dirtying the page between focus()'s own style and layout passes.

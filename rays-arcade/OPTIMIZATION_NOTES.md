@@ -129,3 +129,27 @@ For reference, a G6 runs a recent Chromium with GPU raster, so a press there tak
 Under 6× the press stays about 10 ms in both builds. What remains is Chromium's own focus change, restyle, paint and commit for two cabinets.
 
 **Pixel check** (`tests/all-views.js`, `tests/strict_diff.py`): all 8 home focus positions, My Apps, back home and HDMI, in both shifts and two focus colours, forcing a full redraw. Result: 0 pixels differ from 3.5.0.
+
+## Fifth pass: cabinet screens start the moment you land
+
+**The delay.** Landing on a home cabinet waited 180 ms, then fetched and decoded a fresh copy of its loop. Its screen first moved about **315 ms** after the press. The loops are only 160×166, so almost all of that wait was the timer and the fetch round trip.
+
+**Now.** Each screen keeps one decoded, never-shown copy of its loop waiting (`prime` in `extras.js`).
+- On a press, the screen switches to that copy in the same frame. A GIF starts on frame 0 when it is first painted, so the swap is invisible. It is identical to the still, even after the copy has waited 12 s.
+- First motion is now about **125–160 ms** after the press, and the loop's own first frame accounts for 120 ms of that.
+- Another copy is primed 300 ms later.
+
+**Held buttons.** While a held button sweeps the row (moves under 150 ms apart), passing cabinets are not started. The cabinet it rests on starts 150 ms after the last press.
+
+**Cost** (`tests/press-cost.js`, CPU 6×):
+- Held-button presses, interleaved: old 9.8 / 9.5 / 10.7 ms, new 9.3 / 9.5 / 9.8 ms. That is the same within noise.
+- Single presses 300 ms apart: 22.7 → 17.2 ms of total work, because landing no longer fetches and decodes.
+
+**Checks:**
+- `tests/screen-start.js`: no jump, Day and Night.
+- `tests/screen-sweep.js`: held-button behaviour.
+- `tests/screen-flicker.js`: timing.
+- `tests/all-views.js`: 0 pixels changed.
+- Fuzz and the other tests pass.
+
+The tests run with plain `node tests/<name>.js` (`tests/package.json` marks them CommonJS).

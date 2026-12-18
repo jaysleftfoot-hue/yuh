@@ -1,5 +1,5 @@
-// node tests/screen-flicker.js <dir>: times each change of a focused cabinet's screen. A change before ~300 ms means a flash or a jump.
-// When does a focused cabinet's screen first change after focus? A change near 180 ms is the still->frame-0 jump.
+// node tests/screen-flicker.js <dir>: times each change of a focused cabinet's screen.
+// The loop first changes about 120 ms (its first frame) after landing; anything earlier is a jump.
 const {chromium}=require('playwright');
 const dir=process.argv[2];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
