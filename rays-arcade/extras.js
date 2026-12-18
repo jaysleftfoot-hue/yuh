@@ -56,12 +56,26 @@ dock.forEach((item, index) => {
 });
 const screens=dock.map(item=>item.querySelector('.frontScreen'));
 let screenShift='', frontIndex=-1, frontTimer;
+// A fresh copy of a loop starts on its first frame, which is the still; local files cost nothing to reopen.
+const freshLoops=location.protocol==='file:';
+let screenLoad=0;
 function setScreen(index,animated) {
   const screen=screens[index];
   const path='front-'+screenShift+index+(animated?'.gif':'.png');
   if (screen.dataset.file===path) return;
   screen.dataset.file=path;
-  screen.style.backgroundImage='url('+path+')';
+  if (!animated) {
+    screen.style.backgroundImage='url('+path+')';
+    return;
+  }
+  // Keep the still up until the loop is decoded, so the screen never flashes empty.
+  const url=freshLoops ? path+'?'+(++screenLoad) : path;
+  const loop=new Image();
+  loop.src=url;
+  screen.dataset.loop=url;
+  loop.decode().then(()=>{
+    if (screen.dataset.loop===url && screen.dataset.file===path) screen.style.backgroundImage='url('+url+')';
+  },()=>{});
 }
 function focusedFront() {
   if (covered || document.hidden || document.body.classList.contains('asleep') ||
@@ -108,11 +122,15 @@ function scheduleAttract() {
     const reel = document.createElement('img');
     reel.alt = '';
     reel.className = 'attract';
-    reel.src = loopPath(index);
-    (item.querySelector('.cab-name') || item).append(reel);
+    reel.src = loopPath(index) + (freshLoops ? '?' + (++screenLoad) : '');
     playing = reel;
-    // Let the Minecraft roster finish its eight 2.4-second turns.
-    reelTimer = setTimeout(stopAttract, index === 2 ? 19200 : 6400);
+    // Show the reel once it can paint, from its first frame, so it never pops in as an empty frame.
+    reel.decode().then(() => {
+      if (playing !== reel) return;
+      (item.querySelector('.cab-name') || item).append(reel);
+      // Let the Minecraft roster finish its eight 2.4-second turns.
+      reelTimer = setTimeout(stopAttract, index === 2 ? 19200 : 6400);
+    }, () => { if (playing === reel) playing = null; });
   }, 850);
 }
 const motion = document.querySelector('#motion');

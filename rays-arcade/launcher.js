@@ -531,9 +531,13 @@ function warm() {
   if (!glass && !window.PalmServiceBridge) return;
   if (!warmArt.length) {
     for (const family of cabinetFonts) document.fonts.load('1em ' + family).catch(() => {});
-    for (const file of ['second.webp', ...themes.slice(0, signalTheme).map((_, i) => 'crt' + i + '.svg')]) {
+    // Decode the big walls ahead of time too: My Apps and the other shift then paint without a decode stall.
+    const fronts = [0,1,2,3,4,5,6,7].flatMap(i => ['front-d' + i + '.png', 'front-n' + i + '.png']);
+    for (const file of ['room.webp', 'night.webp', 'second.webp', ...fronts,
+      ...themes.slice(0, signalTheme).map((_, i) => 'crt' + i + '.svg')]) {
       const image = new Image();
       image.src = file;
+      image.decode().catch(() => {});
       warmArt.push(image);
     }
   }

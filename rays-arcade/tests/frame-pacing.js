@@ -1,0 +1,24 @@
+// Frame pacing: rAF intervals while the page runs, with keys fired inside the page like a TV's key repeat.
+const {chromium}=require('playwright');
+const dir=process.argv[2], rate=+process.argv[3]||4, N=60;
+(async()=>{const b=await chromium.launch({args:['--enable-gpu-rasterization']});const p=await b.newPage({viewport:{width:1920,height:1080}});
+const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate});
+await p.addInitScript(N=>{localStorage.setItem('tv:remember','On');
+ const apps=Array.from({length:N},(_,i)=>({id:'app'+i,title:'App number '+i}));
+ window.PalmServiceBridge=class{call(u){setTimeout(()=>this.onservicecallback(JSON.stringify(u.endsWith('listApps')?{returnValue:true,apps}:{returnValue:true})),5)}};
+ window.__rec=(ms,keys)=>new Promise(res=>{const t=[];let k=0,start=performance.now();
+  const send=()=>{if(!keys||k>=keys.n)return;const e=new KeyboardEvent('keydown',{bubbles:true,cancelable:true,repeat:k>0});Object.defineProperty(e,'keyCode',{get:()=>keys.code});(document.activeElement||document).dispatchEvent(e);k++;setTimeout(send,keys.every)};
+  send();const f=now=>{t.push(now);if(now-start<ms)requestAnimationFrame(f);else{const d=t.slice(1).map((x,i)=>x-t[i]);d.sort((a,b)=>a-b);
+   res({frames:d.length,p50:d[d.length>>1].toFixed(1),p95:d[Math.floor(d.length*.95)].toFixed(1),max:d[d.length-1].toFixed(1),janky:d.filter(x=>x>25).length,dropped:Math.round(d.reduce((s,x)=>s+Math.max(0,Math.round(x/16.67)-1),0))})}};requestAnimationFrame(f)});},N);
+await p.goto('file://'+dir+'/index.html');await p.waitForLoadState('load');await p.waitForTimeout(4000);
+const r=async(name,ms,keys)=>console.log(name.padEnd(24),JSON.stringify(await p.evaluate(([ms,keys])=>__rec(ms,keys),[ms,keys])));
+await r('idle home',3000);
+await r('hold right home',2000,{code:39,n:7,every:120});
+await r('hold left home',2000,{code:37,n:7,every:120});
+await p.evaluate(()=>{dock[5].focus();return activate(dock[5])});await p.waitForTimeout(800);
+await r('idle apps',2000);
+await r('hold right apps',3000,{code:39,n:40,every:60});
+await r('hold left apps',3000,{code:37,n:40,every:60});
+await p.evaluate(()=>{const e=new KeyboardEvent('keydown',{bubbles:true});Object.defineProperty(e,'keyCode',{get:()=>461});document.activeElement.dispatchEvent(e)});await p.waitForTimeout(600);
+await r('night toggle+idle',2000,{code:405,n:1,every:100});
+await b.close()})();
