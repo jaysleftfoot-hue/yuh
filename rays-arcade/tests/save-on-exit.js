@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext();const p=await ctx.newPage();
+await p.addInitScript(()=>{const apps=Array.from({length:12},(_,i)=>({id:'app'+i,title:'App '+i}));
+ window.PalmServiceBridge=class{call(u){setTimeout(()=>this.onservicecallback(JSON.stringify(u.endsWith('listApps')?{returnValue:true,apps}:{returnValue:true})),5)}};});
+await p.goto('file://'+process.argv[2]+'/index.html');await p.waitForTimeout(300);
+await p.evaluate(async()=>{savePreference('tv:remember','On');dock[5].focus();await activate(dock[5]);nav.children[7].focus();});
+await p.reload();await p.waitForTimeout(300);
+console.log('after instant reload lastApp =',await p.evaluate(()=>localStorage.getItem('lastApp')));
+await p.evaluate(async()=>{dock[5].focus();await activate(dock[5])});
+console.log('My Apps reopened on',await p.evaluate(()=>document.activeElement.dataset.id));
+await b.close()})();

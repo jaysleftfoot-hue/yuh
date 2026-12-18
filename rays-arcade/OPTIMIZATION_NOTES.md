@@ -18,3 +18,36 @@ The original 3.5.0 zip is the first commit that adds `rays-arcade/`. The changes
 
 Checked in headless Chromium against the original. The home screen and My Apps screenshots match pixel for pixel in Day and Night Shift.
 The Home Run Derby game draws at the same rate, pauses while the screen is dimmed and resumes after. No console errors.
+
+# Second pass: bug hunt across the whole package
+
+**Method.** A fuzz test made 32,000 random remote presses (arrows, OK, Back, red, green, yellow and blue keys, plus clicks).
+It ran in Day and Night Shift, on both the plain webOS path and a mocked Glasshouse path. After every press it checked that:
+
+- no script error occurred
+- focus never stayed off-screen or outside an open panel for more than 250 ms
+
+I also read every script, and checked that each image, GIF and font the code references exists in the package.
+
+**Fixed**
+
+- **HDMI screen lost focus.** It happened when the input list failed to load or the TV reported no HDMI inputs. OK then did nothing.
+  Focus now lands on the Home control, and the message says "Press Up or OK to return". During a normal load nothing changes.
+
+**Checked and left alone (works as designed)**
+
+- **Tapes panel clears focus on purpose** so OK can't press Back by accident. Keys still reach the game.
+- **No missing assets.**
+- **No CSS animations, and filters only on static art.**
+
+**Speed under a 6× CPU slowdown, roughly a TV chip.** Most actions finish in under 100 ms.
+Opening My Apps with 60 apps has one ~180 ms step. Building the cabinets in script takes about 20 ms and fitting the titles about 5 ms; the rest is the browser laying out the cabinet art for the first time.
+The usual fix of skipping off-screen cabinets would clip the crests above them, so that cost stays.
+
+**Tests** live in `tests/`. Run each with `node tests/<file> <path to this folder>`; it uses the preinstalled Playwright.
+
+- `fuzz-remote.js`: random remote presses
+- `perf-tv.js`: timings under a 6× slowdown
+- `save-on-exit.js`: the deferred focus save survives an instant exit
+- `hdmi-focus.js`: HDMI screen focus when the input list fails or loads
+- `game-loop.js`: the mini-game loop runs and pauses while the screen is dimmed

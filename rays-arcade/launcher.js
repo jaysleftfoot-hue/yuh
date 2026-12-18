@@ -313,11 +313,14 @@ async function showInputs() {
     }
     nav.append(fragment);
     updateInputTheme();
-    label.textContent = ports.length ? '← →  SELECT   •   OK TO CONNECT' : 'No visible HDMI inputs';
+    label.textContent = ports.length ? '← →  SELECT   •   OK TO CONNECT' : 'No visible HDMI inputs • Press Up or OK to return';
     const port = Number(tvValue('port').slice(-1));
-    (nav.querySelector('[data-port="' + port + '"]') || nav.firstElementChild)?.focus();
+    (nav.querySelector('[data-port="' + port + '"]') || nav.firstElementChild || switcher).focus();
   } catch {
-    if (current === revision) label.textContent = 'Inputs unavailable • Press Up to return';
+    if (current !== revision) return;
+    label.textContent = 'Inputs unavailable • Press Up or OK to return';
+    // The old tiles are gone, so give OK something to answer: the Home control.
+    switcher.focus();
   }
 }
 switcher.onclick = () => main.classList.contains('inputs') ? restore() : showInputs();
