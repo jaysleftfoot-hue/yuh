@@ -586,7 +586,7 @@ nav.addEventListener('focusin', event => {
     if (bounds.left<viewport.left || bounds.right>viewport.right) item.scrollIntoView({inline:'nearest',block:'nearest'});
   }
   if (!main.classList.contains('inputs')) label.textContent = item.getAttribute('aria-label') || item.textContent;
-  message.hidden = true;
+  if (!message.hidden) message.hidden = true;
 });
 nav.onpointermove = event => {
   const item=event.target.closest('button');

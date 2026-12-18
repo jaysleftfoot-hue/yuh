@@ -97,3 +97,35 @@ Output stays pixel-identical to the original 3.5.0: home and My Apps screenshots
 - `tests/warm-up.js`: the background build, sort changes, the startup cabinet and the plain-browser case
 - `tests/perf-breakdown.js`: script, style and layout time for each action
 - `tests/forced-layouts.js`: lists every forced layout with the line that caused it
+
+# Fourth pass: smoothness on a G6
+
+**Measuring it properly.** The old "7 moves along the home row: 136 → 127 ms" figure mostly measured the test harness: a DevTools round trip for each key, plus two frame waits. `tests/press-cost.js` measures what a press costs instead. It fires the presses inside the page and subtracts an identical run of no-op keys.
+
+A home-row press costs about **1.6 ms** of main-thread work on the build machine, about **10 ms** with the CPU slowed 6×. That was already true of 3.5.0.
+
+For reference, a G6 runs a recent Chromium with GPU raster, so a press there takes a few milliseconds, well inside one 16.7 ms frame.
+
+**Visible stutters fixed** (these mattered more than the press cost):
+
+- **Cabinet screens flashed dark.** A screen switched to its animation before the file was ready, showing the dark screen colour for 30–50 ms. It now keeps the still until the animation has decoded.
+- **Cabinet screens jumped.** Each still shows a frame from the middle of its loop, but the loop started from frame 0, so the screen jumped about 0.2 s after landing. On a revisit it resumed mid-loop instead.
+  - The 16 `front-*.gif` loops were losslessly rotated to start on their still frame. `tools/rotate_gif.py` does this, and Chromium's own decoder confirms every frame and delay is unchanged. The files are also 41% smaller.
+  - Each visit opens a fresh copy of the loop, so it always starts on the still.
+- **My Apps reels** are added only once decoded, and also start from their first frame.
+- **First-decode stalls removed.** The idle warm-up decodes the room, night and second-sheet art and the 16 front stills. The ~50 ms decode on first My Apps open, and on a Day/Night switch, drops to ~3 ms.
+
+**Small press-path changes kept.** The front-row screen update now runs just after `focus()` returns, so a cabinet whose loop was playing doesn't dirty the page inside `focus()`. The open-dialog check reads six `open` flags instead of a selector query.
+
+**Tried and measured, not kept**:
+
+| Idea | Result |
+|---|---|
+| Keep each cabinet's frame and pointer, revealed by opacity, visibility or colour | No faster: the extra layers cost as much as the layout they saved |
+| Pre-laid-out label names for the home row | Layout down, style up; no net change |
+| `isolation`, `will-change: filter`, a neutral `brightness(1)` on screens | Changed pixels |
+| Var-free literal styles | Slower |
+
+Under 6× the press stays about 10 ms in both builds. What remains is Chromium's own focus change, restyle, paint and commit for two cabinets.
+
+**Pixel check** (`tests/all-views.js`, `tests/strict_diff.py`): all 8 home focus positions, My Apps, back home and HDMI, in both shifts and two focus colours, forcing a full redraw. Result: 0 pixels differ from 3.5.0.

@@ -79,7 +79,7 @@ function setScreen(index,animated) {
 }
 function focusedFront() {
   if (covered || document.hidden || document.body.classList.contains('asleep') ||
-      main.matches('.library,.inputs,.hunting') || document.querySelector('dialog[open]') ||
+      main.matches('.library,.inputs,.hunting') || panels.some(panel=>panel.open) ||
       preference('attract')==='off') return -1;
   return dock.indexOf(document.activeElement);
 }
@@ -98,11 +98,20 @@ function syncFrontRow() {
     if (next===focusedFront() && shift===shiftId()) setScreen(next,true);
   },180);
 }
-nav.addEventListener('focusin',syncFrontRow);
-nav.addEventListener('focusout',syncFrontRow);
+// Run after focus() returns, so the screen swap joins the frame's one style pass
+// instead of dirtying the page between focus()'s own style and layout passes.
+let frontQueued=false;
+function queueFrontRow() {
+  if (frontQueued) return;
+  frontQueued=true;
+  queueMicrotask(()=>{ frontQueued=false; syncFrontRow(); });
+}
+nav.addEventListener('focusin',queueFrontRow);
+nav.addEventListener('focusout',queueFrontRow);
 const roomObserver = new MutationObserver(syncFrontRow);
 roomObserver.observe(main, {attributes:true, attributeFilter:['class']});
-for (const panel of document.querySelectorAll('dialog')) {
+const panels=[...document.querySelectorAll('dialog')];
+for (const panel of panels) {
   roomObserver.observe(panel, {attributes:true, attributeFilter:['open']});
 }
 
