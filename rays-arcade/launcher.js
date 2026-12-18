@@ -5,6 +5,10 @@ const label = document.querySelector('#label');
 const message = document.querySelector('#message');
 const pending = new Set();
 let timeout, busy = false, selected = dock[0], library, lastRepeatMove = 0;
+// The home row always fits the screen, so focusing one of its cabinets never needs
+// the browser's scroll-into-view check (a forced layout on every remote press).
+const still = {preventScroll:true};
+const focusHome = item => item.focus(dock.includes(item) ? still : undefined);
 
 function notice(text) {
   message.textContent = text;
@@ -169,7 +173,7 @@ function restore() {
   switcher.textContent = '▼ HDMI INPUTS';
   nav.setAttribute('aria-label','TV shortcuts');
   if (nav.firstElementChild!==dock[0]) nav.replaceChildren(...dock);
-  selected.focus();
+  selected.focus(still);
 }
 const glass = window.Glasshouse;
 const lg = document.querySelector('#lg');
@@ -349,7 +353,7 @@ function displayPost(step) {
 }
 function leaveTour() {
   gallery.close();
-  selected.focus();
+  selected.focus(still);
 }
 function showPost(index) {
   if (busy || options.open || gallery.open || main.classList.contains('library')) return;
@@ -427,7 +431,7 @@ function writePreference(key, value) {
 applyRoom(preference('arcadeRoom') === 'night' ? 'night' : 'classic');
 function loadPreferences(error, values) {
   if (error || !values) return;
-  const previousShift = nightShift();
+  const previousShift = nightShift(), previousSort = tvValue('sort');
   // Never undo a selection made while the bridge was starting.
   for (const [key,value] of Object.entries(values)) {
     if (preferences.has(key)) continue;
@@ -446,6 +450,8 @@ function loadPreferences(error, values) {
     if (previousShift !== nightShift() || progressPhase === 'browse') browse();
     else updateCollection();
   }
+  // A late Glasshouse save can change the sort order of a list built in the background.
+  if (previousSort !== tvValue('sort') && !main.classList.contains('library')) library = null;
   if (library?.length) {
     for (const item of library) {
       const saved = preferences.get('cabinet:' + item.dataset.id);
@@ -472,7 +478,7 @@ settings.onclick = () => {
 };
 function closeSettings() {
   options.close();
-  selected.focus();
+  selected.focus(still);
 }
 for (const button of choices) {
   button.onpointermove = () => { if (document.activeElement!==button) button.focus(); };
@@ -492,12 +498,48 @@ for (const button of choices) {
 }
 options.oncancel = event => { event.preventDefault(); closeSettings(); };
 if (glass) {
-  glass.onHome(() => { library = null; forgetCatalogue(); restore(); });
+  glass.onHome(() => { library = null; forgetCatalogue(); restore(); scheduleWarm(); });
   glass.onChanged(() => {
     library = null;
     forgetCatalogue();
+    scheduleWarm();
     if (main.classList.contains('library') || busy) restore();
   });
+}
+function buildLibrary(apps) {
+  const visible = apps.filter(app => app.kind !== "input" && app.id && app.title && app.visible !== false &&
+    app.launchable !== false && app.id !== 'com.rays.arcade.home');
+  const sort = tvValue('sort');
+  if (sort !== 'Default' || !glass) visible.sort((a,b) => a.title.localeCompare(b.title) * (sort === 'Z–A' ? -1 : 1));
+  return visible.length ? visible.map(cabinet) : null;
+}
+// Warm My Apps while the TV is idle on the home screen: the app list, its cabinets,
+// and the cabinet fonts and art. A cold first open otherwise waits for the system
+// service, then lays the row out twice as fourteen fonts and screens arrive.
+const cabinetFonts = ['Scratch','Street','Block','Race','Deco','Nord','Boost','Orbit','Eclipse','Battle','Ops','Hardline'];
+const warmArt = [];
+let warmTimer = 0;
+function scheduleWarm(delay = 1500) {
+  clearTimeout(warmTimer);
+  warmTimer = setTimeout(() => {
+    if (window.requestIdleCallback) requestIdleCallback(warm, {timeout:2000});
+    else warm();
+  }, delay);
+}
+function warm() {
+  if (document.hidden || covered || busy || library || main.classList.contains('library')) return;
+  if (!glass && !window.PalmServiceBridge) return;
+  if (!warmArt.length) {
+    for (const family of cabinetFonts) document.fonts.load('1em ' + family).catch(() => {});
+    for (const file of ['second.webp', ...themes.slice(0, signalTheme).map((_, i) => 'crt' + i + '.svg')]) {
+      const image = new Image();
+      image.src = file;
+      warmArt.push(image);
+    }
+  }
+  catalogue().then(apps => {
+    if (!library && !busy && !main.classList.contains('library')) library = buildLibrary(apps);
+  }, () => {});
 }
 async function activate(button) {
   if (busy) return;
@@ -513,15 +555,8 @@ async function activate(button) {
     if (id === 'library') {
       const apps = await catalogue();
       if (current !== revision) return;
-      const visible = apps.filter(app => app.kind !== "input" && app.id && app.title && app.visible !== false &&
-        app.launchable !== false && app.id !== 'com.rays.arcade.home');
-      const sort = tvValue('sort');
-      if (sort !== 'Default' || !glass) visible.sort((a,b) => a.title.localeCompare(b.title) * (sort === 'Z–A' ? -1 : 1));
-      library = visible.map(cabinet);
-      if (!library.length) {
-        library = null;
-        return notice('No visible apps');
-      }
+      library = buildLibrary(apps);
+      if (!library) return notice('No visible apps');
       showLibrary();
     } else {
       await launch(button);
@@ -551,7 +586,7 @@ nav.addEventListener('focusin', event => {
 });
 nav.onpointermove = event => {
   const item=event.target.closest('button');
-  if (item && item!==document.activeElement) item.focus();
+  if (item && item!==document.activeElement) focusHome(item);
 };
 nav.onclick = event => {
   const item = event.target.closest('button');
@@ -633,13 +668,16 @@ document.onkeydown = event => {
   const items = nav.children;
   const index = Array.prototype.indexOf.call(items,document.activeElement);
   const next = index + delta;
-  items[tvValue('wrap') === 'On' ? (next+items.length)%items.length : Math.max(0,Math.min(items.length-1,next))].focus();
+  focusHome(items[tvValue('wrap') === 'On' ? (next+items.length)%items.length : Math.max(0,Math.min(items.length-1,next))]);
 };
-document.addEventListener('webOSRelaunch', () => { library = null; forgetCatalogue(); restore(); });
+document.addEventListener('webOSRelaunch', () => { library = null; forgetCatalogue(); restore(); scheduleWarm(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) flushPreferences();
   else forgetCatalogue();
-  if (!document.hidden && !main.classList.contains('library')) library = null;
+  if (!document.hidden && !main.classList.contains('library')) {
+    library = null;
+    scheduleWarm();
+  }
 });
 window.addEventListener('pagehide', flushPreferences);
-selected.focus();
+window.addEventListener('load', () => scheduleWarm(), {once:true});

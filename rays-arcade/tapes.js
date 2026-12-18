@@ -91,7 +91,7 @@ const tapeDeck=(()=>{
  function open(){origin=selected;id=range().find(i=>status(i)!=='clear')??shift();list()}
  function clearAim(){locations.forEach(el=>el.classList.remove('aim'));main.classList.remove('hunting');$('huntBar').hidden=true}
  function reset(){stop();cabinet=-1;clearAim();phase='';if(box.open)box.close()}
- function finish(){reset();(origin||selected).focus()}
+ function finish(){reset();focusHome(origin||selected)}
  function back(){
   if(cabinet>=0){reset();extras.showModal();browse();return}
   if(phase==='list')finish();

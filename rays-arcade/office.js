@@ -64,7 +64,7 @@ const office = (() => {
     const [key,,values]=tvChoices[i];
     const n=values.indexOf(tvValue(key));
     savePreference('tv:'+key,values[(n+dir+values.length)%values.length]);
-    if (key==='sort') library=null;
+    if (key==='sort') {library=null;scheduleWarm();}
     rows[i].lastChild.textContent=values[(n+dir+values.length)%values.length];
     if (key==='clock') tick();
     if (key==='dim') armDimmer();
@@ -107,7 +107,7 @@ const office = (() => {
     if (boot && startup && !main.classList.contains('library') && !document.querySelector('dialog[open]')) {
       const choice=tvValue('start');
       const first=dock.find(el=>choice==='Last used' ? el.dataset.id===preference('lastDock') : el.getAttribute('aria-label')===choice);
-      (first||dock[0]).focus();
+      (first||dock[0]).focus(still);
     }
     refreshCount();
     if (files.open) renderFile(cursor);
@@ -241,7 +241,7 @@ const office = (() => {
   function back(panel) {
     if (panel===files && files.classList.contains('zoom')) return zoom();
     panel.close();
-    selected.focus();
+    selected.focus(still);
     if (panel.dataset.from==='settings') {
       settings.click();
       $(panel===tv?'tvMenu':'viewLog').focus();

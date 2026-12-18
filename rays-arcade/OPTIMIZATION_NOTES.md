@@ -51,3 +51,49 @@ The usual fix of skipping off-screen cabinets would clip the crests above them, 
 - `save-on-exit.js`: the deferred focus save survives an instant exit
 - `hdmi-focus.js`: HDMI screen focus when the input list fails or loads
 - `game-loop.js`: the mini-game loop runs and pauses while the screen is dimmed
+
+# Third pass: hardcore launcher optimization
+
+Every measurement below was made with a 6× CPU slowdown, to approximate a TV chip.
+Output stays pixel-identical to the original 3.5.0: home and My Apps screenshots were compared in both shifts.
+
+| Action (60 apps) | Before | After |
+|---|---|---|
+| Open My Apps, first time | 606 ms (65 ms style, 73 ms layout, plus waiting for the TV's app list) | **143 ms**, with no call to the TV |
+| Open the HDMI screen | 195 ms | 153 ms |
+| Back to home from My Apps | 91 ms | 58 ms |
+| 7 moves along the home row | 136 ms | 127 ms |
+
+**What changed**
+
+1. **My Apps is built in the background** (`launcher.js`). While the TV is idle on the home screen, the launcher does this ahead of time:
+   - fetches the app list
+   - builds the cabinets
+   - loads the 12 cabinet fonts, the 14 cabinet screen graphics (`crt*.svg`) and the `second.webp` sprite sheet
+
+   It starts 1.5 s after startup and after each return to the launcher, using `requestIdleCallback`.
+   A cold first open used to wait for the system service, then lay the row out twice as the fonts and art arrived. Now it is one layout of a ready list.
+
+   The prebuilt list is thrown away and rebuilt in these cases:
+   - Glasshouse reports an app change, or sends you Home
+   - webOS relaunches the launcher
+   - you change the sort order
+   - Glasshouse's saved settings arrive with a different sort
+
+   Nothing runs on a plain browser, or while the launcher is hidden, covered or busy.
+2. **No scroll checks on the home row.** Focus calls on the home row pass `preventScroll`, because the row always fits the screen.
+   Older webOS browsers ignore the option, so behaviour there is unchanged. My Apps and HDMI keep normal scrolling.
+3. **One redundant startup focus removed.** `launcher.js` focused a cabinet before the other scripts had built their parts of the page. Startup now focuses once, from `office.sync`, after everything is built.
+
+**Tried and rejected**
+
+- **A GPU layer for each front-row screen** (`will-change: transform`). It would make GIF frames cheaper to draw, but it moved the pixel art onto a different subpixel grid, which visibly changes pixels. Reverted.
+- **Skipping off-screen cabinets** (`content-visibility`). It would clip the crests above each cabinet.
+
+**Limit reached:** on this Chrome, `focus()` itself forces a style and layout check on every press. What's left is about 3–5 ms per press under the 6× slowdown, which is under 1 ms on a real chip.
+
+**New tests**
+
+- `tests/warm-up.js`: the background build, sort changes, the startup cabinet and the plain-browser case
+- `tests/perf-breakdown.js`: script, style and layout time for each action
+- `tests/forced-layouts.js`: lists every forced layout with the line that caused it

@@ -237,7 +237,7 @@ function closeExtras() {
   preview.remove();
   setPreview(null);
   extras.close();
-  if (nav.contains(returnButton)) returnButton.focus();
+  if (nav.contains(returnButton)) focusHome(returnButton);
 }
 function extrasBack() {
   if (progressPhase === 'browse') closeExtras();
