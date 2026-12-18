@@ -53,7 +53,7 @@ const tapeDeck=(()=>{
  function arcade(index){
   cabinet=index;id=gameFor(index);origin=selected;play()
  }
- function stop(){clearInterval(timer);timer=null}
+ function stop(){cancelAnimationFrame(timer);timer=null}
  function show(mode){
   stop();
   phase=mode;
@@ -226,10 +226,21 @@ const tapeDeck=(()=>{
   title.textContent=data[id][0].toUpperCase();score.textContent=cabinet>=0?prizes[cabinet][0]:'REC '+num(id);
   info(nightShift()?'Night Shift':'Day Shift',data[id][1]);
   keys.textContent='ARROWS  PLAY     OK  ACTION     BACK  '+(cabinet>=0?'ARCADE':'TAPES');draw();
-  if(state.reel?.tick)timer=setInterval(()=>{
-   if(phase!=='game'||covered||document.hidden||document.body.classList.contains('asleep'))return;
-   state.reel.tick();if(phase==='game')draw()
-  },40);
+  // Fixed 25 Hz game steps, drawn on the display's frame clock. The browser stops
+  // the loop while the launcher is hidden; a stall never replays more than 2 steps.
+  if(state.reel?.tick){
+   const run=state;let last=performance.now(),lag=0;
+   const step=now=>{
+    if(phase!=='game'||state!==run){timer=null;return}
+    timer=requestAnimationFrame(step);
+    const gap=Math.min(now-last,80);last=now;
+    if(covered||document.body.classList.contains('asleep'))return;
+    lag+=gap;let moved=false;
+    while(lag>=40&&phase==='game'&&state===run){run.reel.tick();lag-=40;moved=true}
+    if(moved&&phase==='game'&&state===run)draw();
+   };
+   timer=requestAnimationFrame(step);
+  }
  }
  function guards(){
   const t=state.turn;

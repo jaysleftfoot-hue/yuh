@@ -4,7 +4,7 @@ const dock = Array.from(nav.children);
 const label = document.querySelector('#label');
 const message = document.querySelector('#message');
 const pending = new Set();
-let timeout, busy = false, selected = dock[0], library;
+let timeout, busy = false, selected = dock[0], library, lastRepeatMove = 0;
 
 function notice(text) {
   message.textContent = text;
@@ -185,7 +185,18 @@ function glassCall(method, ...args) {
     }); } catch (error) { clearTimeout(timer); reject(error); }
   });
 }
-async function catalogue() {
+// Share one catalogue request between quick successive launches, the HDMI screen
+// and My Apps. Any change notice, relaunch, return to the launcher or failure drops it.
+let catalogueCache = null, catalogueTime = 0;
+function forgetCatalogue() { catalogueCache = null; }
+function catalogue() {
+  if (catalogueCache && Date.now() - catalogueTime < 15000) return catalogueCache;
+  catalogueTime = Date.now();
+  const job = catalogueCache = fetchCatalogue();
+  job.catch(() => { if (catalogueCache === job) catalogueCache = null; });
+  return job;
+}
+async function fetchCatalogue() {
   if (!glass) return (await request('listApps', {})).apps;
   const {apps = [], inputs = []} = await glassCall('catalogue');
   return [...apps, ...inputs.map(input => ({...input, kind:'input'}))]
@@ -378,9 +389,30 @@ function preference(key) {
   }
   return localReads.get(key);
 }
+// Focus-tracking keys change on every remote press. Hold them in memory and write
+// once the cursor settles, so holding an arrow does not queue storage I/O and
+// Glasshouse bridge calls on the TV's main thread.
+const settledKeys = new Set(['lastApp','lastDock']);
+const unsaved = new Map();
+let settleTimer = 0;
+function flushPreferences() {
+  clearTimeout(settleTimer);
+  settleTimer = 0;
+  for (const [key,value] of unsaved) writePreference(key,value);
+  unsaved.clear();
+}
 function savePreference(key, value) {
   if (preferences.get(key)===value) return;
   preferences.set(key, value);
+  if (settledKeys.has(key)) {
+    unsaved.set(key,value);
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(flushPreferences, 900);
+    return;
+  }
+  writePreference(key,value);
+}
+function writePreference(key, value) {
   let cached = false;
   try { localStorage.setItem(key, value); cached = true; } catch {}
   const failed = () => notice(cached ? 'Saved locally only' : 'Saved for this session only');
@@ -457,9 +489,10 @@ for (const button of choices) {
 }
 options.oncancel = event => { event.preventDefault(); closeSettings(); };
 if (glass) {
-  glass.onHome(() => { library = null; restore(); });
+  glass.onHome(() => { library = null; forgetCatalogue(); restore(); });
   glass.onChanged(() => {
     library = null;
+    forgetCatalogue();
     if (main.classList.contains('library') || busy) restore();
   });
 }
@@ -472,6 +505,7 @@ async function activate(button) {
   if (!glass && !window.PalmServiceBridge) return notice('Open on your LG TV to launch apps');
   const current=revision;
   busy = true;
+  flushPreferences();
   try {
     if (id === 'library') {
       const apps = await catalogue();
@@ -490,6 +524,7 @@ async function activate(button) {
       await launch(button);
     }
   } catch {
+    forgetCatalogue();
     if (current!==revision) return;
     if (id === iptvId) return notice('Could not open Glasshouse IPTV • Check the IPTV app and channel lineup');
     notice(id === 'library' ? 'App list unavailable. Try LG Home.' : 'Could not launch ' + (button.getAttribute('aria-label') || button.textContent));
@@ -587,13 +622,21 @@ document.onkeydown = event => {
   if (!delta) return;
   event.preventDefault();
   if ((code === 38 || code === 40) && !main.classList.contains('library')) return;
+  // A held remote button repeats faster than a TV can restyle a large cabinet row.
+  // Pace repeats to the display so focus never trails behind the button.
+  const now = performance.now();
+  if (event.repeat && now - lastRepeatMove < 60) return;
+  lastRepeatMove = now;
   const items = nav.children;
   const index = Array.prototype.indexOf.call(items,document.activeElement);
   const next = index + delta;
   items[tvValue('wrap') === 'On' ? (next+items.length)%items.length : Math.max(0,Math.min(items.length-1,next))].focus();
 };
-document.addEventListener('webOSRelaunch', () => { library = null; restore(); });
+document.addEventListener('webOSRelaunch', () => { library = null; forgetCatalogue(); restore(); });
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) flushPreferences();
+  else forgetCatalogue();
   if (!document.hidden && !main.classList.contains('library')) library = null;
 });
+window.addEventListener('pagehide', flushPreferences);
 selected.focus();
