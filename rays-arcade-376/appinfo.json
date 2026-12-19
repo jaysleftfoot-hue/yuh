@@ -1,0 +1,1 @@
+{"id":"com.rays.arcade.home","version":"3.7.6","type":"web","vendor":"Rays Arcade","title":"Rays Arcade","main":"index.html","icon":"icon.png","largeIcon":"large.png","resolution":"1920x1080","handlesRelaunch":true,"disableBackHistoryAPI":true,"requiredACG":["application.launcher","application.query"]}

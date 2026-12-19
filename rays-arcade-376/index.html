@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rays Arcade</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="arcade.css"><link rel="stylesheet" href="office.css">
+<link rel="stylesheet" href="cabinet-layout.css"><link rel="stylesheet" href="console.css"></head>
+<body>
+<main>
+<h1>MY APPS</h1>
+<button id="cycle" tabindex="-1">▲ CHANGE CABINET</button>
+<nav aria-label="TV shortcuts">
+<button aria-label="YouTube" data-id="youtube.leanback"></button>
+<button aria-label="HDMI 2" data-id="com.webos.app.hdmi2"></button>
+<button aria-label="Paramount+" data-id="paramount-plus"></button>
+<button aria-label="Rays NXE" data-id="com.rays.nxe.dashboard">
+  <span class="nxe-marquee" aria-hidden="true"><svg viewBox="0 0 260 90" width="100%" height="100%">
+<defs>
+<linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".47" stop-color="#e6faff"/><stop offset=".48" stop-color="#65bcff"/><stop offset="1" stop-color="#ebfbff"/></linearGradient>
+<linearGradient id="fire" x2="0" y2="1"><stop stop-color="#fffabb"/><stop offset=".55" stop-color="#ffcc32"/><stop offset="1" stop-color="#ff7722"/></linearGradient>
+</defs>
+<path fill="#0961b0" d="M0 38 260 2v16L0 62zM0 67l260-44v5L0 73z"/>
+<path fill="#ffbd2a" d="M4 46 48 29v10zm8 5 34-10v8zm3 5 34-5v6z"/>
+<g transform="translate(55 36) rotate(-26)">
+<circle r="22" fill="url(#chrome)" stroke="#03122a" stroke-width="3"/>
+<path d="M-11-17Q-2 0-11 17M11-17Q2 0 11 17" stroke="#c42229" stroke-width="4" stroke-dasharray="2 2" fill="none"/></g>
+<path fill="#ffe955" d="m218 6 4 14 26 4-26 4-4 14-4-14-22-4 22-4z"/>
+<g transform="rotate(-4 130 45)" text-anchor="middle" stroke-linejoin="round" stroke="#021331" paint-order="stroke" stroke-width="7">
+<text x="139" y="45" font-family="Race" font-size="54" textLength="129" lengthAdjust="spacingAndGlyphs" fill="url(#chrome)">RAYS</text>
+<text x="132" y="77" font-family="Block" font-size="37" textLength="219" lengthAdjust="spacingAndGlyphs" fill="url(#fire)">SLUGGERS</text>
+</g></svg></span>
+</button>
+<button aria-label="Prime Video" data-id="amazon"></button>
+<button aria-label="My Apps" data-id="library"></button>
+<button aria-label="Netflix" data-id="netflix"></button>
+<button aria-label="Glasshouse IPTV" data-id="com.tvweb.iptv"></button>
+</nav>
+<button id="switch" tabindex="-1">▼ HDMI INPUTS</button>
+<button id="lg" tabindex="-1" data-id="com.webos.app.home">BACK • LG HOME</button>
+<div id="label"></div><div id="message" role="status" hidden></div>
+<button id="settings" tabindex="-1" aria-haspopup="dialog">▲ SETTINGS</button>
+<button class="painting" id="tour" aria-label="St. Pete gallery" tabindex="-1"></button>
+<button class="painting" id="east" aria-label="St. Pete gallery" tabindex="-1"></button>
+<time id="clock" hidden><span></span><small></small></time>
+</main>
+<dialog id="gallery" aria-labelledby="printTitle">
+  <div id="print"></div>
+  <small id="edition"></small><h2 id="printTitle"></h2><p></p>
+  <button id="previousPrint">◀ PREV</button><button id="nextPrint">NEXT ▶</button>
+  <button id="closeGallery">‹ Back</button>
+</dialog>
+<dialog id="options" aria-labelledby="settings-title">
+  <header><h2 id="settings-title">SETTINGS</h2><small class="lamp"></small></header>
+  <div class="deck"><div id="routes">
+  <button data-room="classic"><strong>Day Shift</strong><span>Rays pizza party</span></button>
+  <button data-room="night"><strong>Night Shift</strong><span>18+ • Horror, blood and gore</span></button>
+  <button id="tvMenu"><strong>TV options</strong><span>Launcher preferences</span></button>
+  <button id="motion"><strong>Attract mode</strong><span>On</span></button>
+  <button id="viewCards"><strong>St. Pete gallery</strong><span>Paintings &amp; postcards</span></button>
+  </div>
+  <aside id="scene"><div class="glass"></div><small></small><h3></h3><p></p></aside></div>
+  <footer><kbd>▲ ▼</kbd> Select <kbd>OK</kbd> Choose <button id="cancel">‹ Back</button></footer>
+</dialog>
+<dialog id="tv" aria-labelledby="tvHeading">
+  <header><h2 id="tvHeading">TV OPTIONS</h2><small class="lamp"></small></header>
+  <div class="deck"><div id="switches"></div>
+  <aside id="readout"><div class="glass"><div id="dial"></div><b></b><div id="segments"></div></div>
+  <small>CONTROL GUIDE</small><h3></h3><p id="tvHelp"></p></aside></div>
+  <footer><kbd>▲ ▼</kbd> Select <kbd>◂ ▸</kbd> Change <kbd>OK</kbd> Cycle <button class="exit">‹ Back</button></footer>
+</dialog>
+<script src="portraits.js"></script>
+<script src="launcher.js"></script>
+<script src="cabinets.js"></script>
+<script src="attract.js"></script>
+<script src="office.js"></script>
+<script src="console.js"></script></body></html>

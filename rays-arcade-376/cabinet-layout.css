@@ -1,0 +1,84 @@
+main:not(.library) nav{align-items:flex-end;background:linear-gradient(#110d16,#01040c 32%)}
+main:not(.library) nav button{flex:var(--weight) 1 0;height:var(--rise)}
+main:not(.inputs) nav button{
+ border-radius:var(--radius) var(--radius) 0 0;
+ box-shadow:inset .2vw 0 .15vw #0009,inset -.24vw 0 .22vw #000b,0 -.12vw .12vw var(--trim);
+}
+.crest{position:absolute;pointer-events:none;bottom:99.4%;left:5%;width:90%;color:var(--trim);filter:drop-shadow(0 0 .25vw #030305)}
+.crest svg{display:block;width:100%}
+.night .crest{filter:brightness(.68) saturate(.75)}
+main:not(.library) nav button:focus:after{top:-4vw;z-index:4}
+main:not(.library) nav button:focus:before{z-index:2}
+main:not(.inputs) nav button:focus .crest{filter:drop-shadow(0 0 .28vw var(--trim))}
+main:not(.inputs) .frontScreen{outline:.09vw solid var(--trim)}
+main:not(.library) nav button:nth-child(2) .frontScreen{inset:24% 6.5% 40.5%;border-radius:17%}
+main:not(.library) nav button:nth-child(1) .frontScreen{inset:24% 7% 40%;border-radius:4%}
+main:not(.library) nav button:nth-child(5) .frontScreen{border-radius:22%}
+main:not(.library) nav button:nth-child(6) .frontScreen{inset:24% 6% 41%;border-radius:10%}
+main:not(.library) nav button:nth-child(7) .frontScreen{inset:24.5% 7.5% 40%;border-radius:8%}
+main.library:not(.inputs) nav button{flex-basis:var(--wide);height:var(--tall)}
+main.library:not(.inputs) nav{align-items:flex-end;padding-bottom:2.5vw}
+
+/* Composite the original set at the TV's aspect ratio. Controls and the
+   active CRT remain live. Other ratios use the fluid layout above. */
+@media (aspect-ratio:16/9) {
+main:not(.library){background:#060612 url(hall-d.webp) center/100% 100% no-repeat}
+main.night:not(.library){background-image:url(hall-n.webp)}
+main:not(.library)::before{content:none}
+main:not(.library) nav,main:not(.library) nav button{
+ background:none!important;box-shadow:none!important;filter:none!important
+}
+main:not(.library) :is(.crest,.nxe-marquee),
+main:not(.library) button:not(:focus) .frontScreen{visibility:hidden}
+main:not(.library) button:focus .frontScreen{will-change:transform}
+main.night:not(.library) nav button:is(:nth-child(4),:nth-child(8)):focus .frontScreen{
+ filter:brightness(1.13) brightness(.85) saturate(.86)
+}
+main:not(.library) nav button:focus::before{
+ inset:-5.208333vw -1.666667vw 0;border:0;border-radius:0;box-shadow:none;
+ background:var(--lit) center/100% 100% no-repeat;pointer-events:none
+}
+main:not(.library) nav button:focus::after{content:none}
+main.night:not(.library) nav button:is(:nth-child(4),:nth-child(8)):focus::before{
+ filter:brightness(.85) saturate(.86)
+}
+main:not(.library) nav button:nth-child(1){--lit:url(ring-0.webp)}
+main:not(.library) nav button:nth-child(2){--lit:url(ring-1.webp)}
+main:not(.library) nav button:nth-child(3){--lit:url(ring-2.webp)}
+main:not(.library) nav button:nth-child(4){--lit:url(ring-3.webp)}
+main:not(.library) nav button:nth-child(5){--lit:url(ring-4.webp)}
+main:not(.library) nav button:nth-child(6){--lit:url(ring-5.webp)}
+main:not(.library) nav button:nth-child(7){--lit:url(ring-6.webp)}
+main:not(.library) nav button:nth-child(8){--lit:url(ring-7.webp)}
+main[data-outline]:not([data-outline="Gold"]):not(.library) nav button:focus::before{
+ inset:0 1% 23%;border:.24vw solid var(--ring);border-radius:.65vw;background:none;
+ box-shadow:0 0 .8vw var(--ring),inset 0 0 .5vw var(--ring)
+}
+main[data-outline]:not([data-outline="Gold"]):not(.library) nav button:focus::after{content:""}
+main[data-outline]:not([data-outline="Gold"]):not(.library) nav button:focus .crest{visibility:visible}
+}
+/* The light, scanlines and scene underneath the live app name are static. */
+main.library:not(.inputs) nav button[data-theme]{background:var(--body) center/100% 100% no-repeat!important}
+main.library:not(.inputs) nav button[data-theme]:not(:focus){box-shadow:0 -.12vw .12vw var(--trim)}
+main.library:not(.inputs) nav button .cab-name{background:none;box-shadow:none}
+.library [data-theme="0"]{--body:url(app-d0.webp)}
+.library.night [data-theme="0"]{--body:url(app-n0.webp)}
+.library [data-theme="1"]{--body:url(app-d1.webp)}
+.library.night [data-theme="1"]{--body:url(app-n1.webp)}
+.library [data-theme="2"]{--body:url(app-d2.webp)}
+.library.night [data-theme="2"]{--body:url(app-n2.webp)}
+.library [data-theme="3"]{--body:url(app-d3.webp)}
+.library [data-theme="4"]{--body:url(app-d4.webp)}
+.library.night [data-theme="4"]{--body:url(app-n4.webp)}
+.library [data-theme="5"]{--body:url(app-d5.webp)}
+.library.night [data-theme="5"]{--body:url(app-n5.webp)}
+.library [data-theme="6"]{--body:url(app-d6.webp)}
+.library.night [data-theme="6"]{--body:url(app-n6.webp)}
+.library [data-theme="7"]{--body:url(app-d7.webp)}
+.library [data-theme="8"]{--body:url(app-d8.webp)}
+.library [data-theme="9"]{--body:url(app-d9.webp)}
+.library [data-theme="10"]{--body:url(app-d10.webp)}
+.library [data-theme="11"]{--body:url(app-d11.webp)}
+.library [data-theme="12"]{--body:url(app-d12.webp)}
+.library [data-theme="13"]{--body:url(app-d13.webp)}
+.library [data-theme="14"]{--body:url(app-d14.webp)}
