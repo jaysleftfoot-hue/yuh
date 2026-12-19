@@ -6,7 +6,7 @@ const names={UpdateLayoutTree:'style',Layout:'layout',PrePaint:'prepaint',Paint:
  RasterTask:'raster',ImageDecodeTask:'decode',FunctionCall:'script',EventDispatch:'event',HitTest:'hittest',UpdateLayer:'updlayer'};
 (async()=>{
  const {browser,page}=await L.open(dir,{apps,room,rate});
- await page.waitForTimeout(4500);
+ await page.waitForTimeout(+(process.env.SETTLE||4500));
  const trace=path.join(os.tmpdir(),'menu-profile-trace.json');
  const scen=async(name,fn,steps)=>{
   await browser.startTracing(page,{path:trace,categories:['devtools.timeline','disabled-by-default-devtools.timeline','cc','benchmark','blink.user_timing']});
