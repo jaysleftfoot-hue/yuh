@@ -629,7 +629,9 @@ function nextWarmJob() {
   const shift = main.classList.contains('night') ? 'n' : 'd', other = shift === 'n' ? 'd' : 'n';
   const focus = dock.indexOf(selected);
   const art = [];
-  if (focus >= 0) art.push('front-' + shift + focus + '.gif');
+  // Screen loops play only with Attract on. With it off they are never shown, so skip their decodes.
+  const loops = preference('attract') !== 'off';
+  if (focus >= 0 && loops) art.push('front-' + shift + focus + '.gif');
   art.push('#library');
   for (const family of cabinetFonts) art.push('font:' + family);
   art.push('party-room.webp', ...themes.map((_, i) => 'app-' + (shift === 'n' && i < 7 && i !== 3 ? 'n' : 'd') + i + '.webp'));
@@ -638,7 +640,7 @@ function nextWarmJob() {
   } else art.push('room.webp','night.webp','mlb.webp','signal.webp');
   for (const family of menuFonts) art.push('font:' + family);
   art.push(shift === 'n' ? 'blackout.webp' : 'diamond.webp', shift === 'n' ? 'feeds.webp' : '#portraits');
-  for (let i = 0; i < 8; i++) art.push('front-' + shift + i + '.gif');
+  if (loops) for (let i = 0; i < 8; i++) art.push('front-' + shift + i + '.gif');
   art.push('postcards.webp', 'hall-' + other + '.webp', ...[0,1,2,4,5,6].map(i => 'app-' + other + i + '.webp'));
   for (let i = 0; i < 8; i++) art.push('front-' + other + i + '.png');
   art.push(shift === 'n' ? 'diamond.webp' : 'blackout.webp', shift === 'n' ? '#portraits' : 'feeds.webp');

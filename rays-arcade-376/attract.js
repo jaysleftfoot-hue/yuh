@@ -20,21 +20,31 @@ dock.forEach((item, index) => {
 });
 const screens=dock.map(item=>item.querySelector('.frontScreen'));
 let screenShift='', frontIndex=-1, frontTimer, lastFrontMove=-1e9;
+// One decode request per screen. A newer request for the same slot (a shift flip, the still,
+// or a return to the same cabinet) supersedes the old one, which is released and never applied.
+const loads=[];
 function setScreen(index,animated) {
   const screen=screens[index];
   const path='front-'+screenShift+index+(animated?'.gif':'.png');
   if (screen.dataset.file===path) return;
   screen.dataset.file=path;
+  const old=loads[index];
+  if (old) { loads[index]=null; old.src=''; }
   if (!animated) {
     screen.style.backgroundImage='url('+path+')';
     return;
   }
   // Decode only the selected cabinet. Keep its still until decoding succeeds.
   const loop=new Image();
+  loads[index]=loop;
   loop.src=path;
   loop.decode().then(()=>{
+    if (loads[index]!==loop) return;
+    loads[index]=null;
     if (screen.dataset.file===path && focusedFront()===index) screen.style.backgroundImage='url('+path+')';
   },()=>{
+    if (loads[index]!==loop) return;
+    loads[index]=null;
     if (screen.dataset.file===path) setScreen(index,false);
   });
 }
@@ -120,6 +130,8 @@ function syncMotion() {
 function toggleAttract() {
   savePreference('attract', preference('attract') === 'off' ? 'on' : 'off');
   syncMotion();
+  // Turning previews back on queues the screen loops the idle warm-up skipped while they were off.
+  scheduleWarm();
 }
 nav.addEventListener('focusin', scheduleAttract);
 nav.addEventListener('focusout', stopAttract);
