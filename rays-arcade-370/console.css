@@ -1,0 +1,176 @@
+/* Pre-rendered 3D sets. The remote only changes the foreground selection. */
+main~dialog:is(#options,#gallery,#tv){
+ --ice:#a9d9ff;--brass:#ffcf22;--steel:#104584;--deep:#061b3d;--mark:#00285d;--trim:#8fbce6;--accent:#ffcf22;
+ --glow:var(--brass);--cool:var(--ice);--hot:var(--brass);--glint:var(--ice);
+ --label:Race;--swatch:linear-gradient(100deg,#174e8e,#092b5a);--edge:#5a94c8;
+ color:#fff;background:#041a39eb;border:.17vw solid var(--edge);border-radius:3vw .65vw 3vw .65vw;
+ box-shadow:0 .55vw 0 #0008;overflow:hidden
+}
+main.night~dialog:is(#options,#gallery,#tv){
+ --ice:#ff8d91;--brass:#ff4751;--steel:#630714;--deep:#0b0304;--mark:#fff;
+ --trim:#ff949c;--accent:#ff4757;--label:Ops;--swatch:linear-gradient(100deg,#260609,#090608 80%);--edge:#911521;
+ background:#080405f2
+}
+main~dialog:is(#options,#gallery,#tv)::backdrop{background:
+ linear-gradient(0deg,#000d24a6,transparent 19%,transparent 79%,#00112f74),
+ radial-gradient(ellipse 52% 54% at 50% 53%,#00112de8 0%,#00183cc7 69%,#001b43a1 86%,#00173442 100%),
+ #00285d url(diamond.webp) center/cover no-repeat}
+main.night~dialog:is(#options,#gallery,#tv)::backdrop{background:
+ linear-gradient(0deg,#06000577,transparent 16%,transparent 82%,#0801056b),
+ radial-gradient(ellipse 52% 54% at 50% 51%,#050004e3 0%,#0b0106d4 68%,#120008aa 84%,#09000538),
+ black url(blackout.webp) center/cover no-repeat}
+main~dialog[id]:is(#options,#tv){
+ width:83vw;padding:1.4vw 2vw;color:white;background:none;
+ box-shadow:none;border:none;border-radius:0;overflow:visible
+}
+dialog:is(#options,#tv) header{
+ display:flex;align-items:center;gap:1.25vw;justify-content:flex-start;
+ border-bottom:.1vw solid var(--edge);padding-bottom:.8vw
+}
+dialog:is(#options,#tv) h2{
+ font:normal 2.35vw/1 var(--label);color:white;
+ text-shadow:.14vw .18vw var(--steel);margin:0
+}
+dialog:is(#options,#tv) header{border:0;padding:0 0 1vw;height:6vw;justify-content:space-between}
+dialog:is(#options,#tv) h2{
+ position:relative;font-size:4.65vw;transform:rotate(-3deg);letter-spacing:-.1vw;
+ text-shadow:.08vw .18vw #00285d,.16vw .32vw #8fbce6,.24vw .52vw #001026
+}
+dialog:is(#options,#tv) h2:after{
+ content:'';position:absolute;left:-4%;width:125%;bottom:-1.3vw;height:1.05vw;
+ border-top:.62vw solid var(--brass);border-radius:65% 60% 0 0;transform:rotate(-1deg)
+}
+main.night~dialog:is(#options,#tv) h2{font-size:4.1vw;text-shadow:.22vw .24vw #bb0713;transform:skew(-10deg) rotate(-2deg)}
+main.night~dialog:is(#options,#tv) h2:after{border:0;background:#ed1021;bottom:-.75vw;clip-path:polygon(0 40%,90% 0,72% 21%,100% 25%,38% 69%,47% 76%,1% 100%,5% 66%)}
+dialog:is(#options,#tv) .lamp{
+ display:flex;align-items:center;gap:.8vw;color:var(--ice);font:1.68vw var(--label);
+ transform:rotate(3deg);margin-right:2vw;letter-spacing:.06vw
+}
+.lamp:before{content:'';width:1.3vw;height:1.3vw;background:var(--brass);border-radius:50%;box-shadow:0 0 0 .22vw var(--deep),0 0 0 .32vw var(--brass)}
+.lamp:after{content:'DAY SHIFT'}
+main.night~dialog .lamp:after{content:'NIGHT SHIFT'}
+.deck{display:grid;grid-template-columns:1.22fr 1fr;gap:4vw;margin:1.9vw 0 1.5vw;height:33.5vw}
+#routes,#tv #switches{display:grid;grid-template-columns:100%;grid-template-rows:repeat(5,1fr);gap:.5vw;margin:0}
+#tv #switches{grid-template-rows:repeat(10,1fr);gap:.38vw}
+#options #routes button,#tv #switches button{
+ display:flex;align-items:center;gap:1.1vw;justify-content:flex-start;padding:0 1.85vw;margin:0;
+ background:var(--swatch);border:0;border-radius:4vw .45vw 4vw .45vw;
+ box-shadow:inset 0 -.14vw var(--edge),0 .23vw #0005;
+ color:white;font:600 1.74vw Score;outline:0
+}
+main.night~dialog:is(#options,#tv) .deck :is(#routes,#switches) button{
+ border-radius:0;
+ clip-path:polygon(1% 8%,21% 0,100% 3%,98% 30%,99% 27%,96.5% 86%,98% 84%,98% 97%,0 100%,1.6% 68%,0 74%,2% 21%)
+}
+#routes svg{height:1.95vw;width:1.95vw;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;color:var(--ice)}
+#options #routes strong{font:normal 1.8vw var(--label);color:inherit}
+main.night~#options #routes strong{font-size:1.51vw}
+#options #routes span,#tv #switches strong{margin-left:auto;margin-right:0;font:600 1.51vw Score;color:var(--ice)}
+#options #routes [data-room] span{display:none}
+#options #routes [aria-pressed=true]:after{content:'●  ACTIVE';margin-left:auto;color:var(--ice);font:600 1.38vw Score}
+#options #routes [data-room=night]:before{content:'18+';order:1;font:600 1.25vw Score;color:var(--ice)}
+#tv #switches strong:before{content:'‹';margin-right:1vw}
+#tv #switches strong:after{content:'›';margin-left:1vw}
+#options #routes button:focus,#tv #switches button:focus,#options #cancel:focus,#tv .exit:focus{
+ background:var(--brass);color:var(--mark);text-shadow:none;outline:none;
+ box-shadow:inset 0 -.21vw #0003,0 .26vw #0007
+}
+#options #routes button:focus,#tv #switches button:focus{transform:translateX(1.25vw) rotate(-.85deg) scale(1.025)}
+main.night~dialog:is(#options,#tv) .deck :is(#routes,#switches) button:focus{background:#ce0016}
+#options #routes button:focus :is(svg,span),#options #routes button:focus:after,
+#options #routes button:focus:before,#tv #switches button:focus strong{color:var(--mark)}
+.deck aside{padding:.8vw 0 0;min-width:0}
+.glass{height:17.4vw;position:relative;border-radius:3vw 1.6vw 3vw 1.6vw;overflow:hidden;transform:rotate(2deg);
+ border:.5vw solid var(--deep);box-shadow:0 0 0 .26vw var(--trim),.45vw .68vw var(--steel);background-repeat:no-repeat}
+.glass:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 1.6vw #000b;background:repeating-linear-gradient(#0001 0 1px,transparent 1px 4px)}
+main.night~dialog .glass{border-radius:1.2vw 3vw 1.2vw 3vw;transform:rotate(-2deg);box-shadow:0 0 0 .18vw #a00,.45vw .6vw #550408}
+#scene small,#readout small{
+ display:table;position:relative;background:var(--brass);color:var(--mark);margin:-1.2vw 0 1vw -.4vw;
+ padding:.62vw 1.3vw;font:.84vw Pixel;transform:rotate(-4deg);clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)
+}
+main.night~dialog :is(#scene,#readout) small{background:#c40410}
+#options #scene h3,#tv #readout h3{margin:0 0 .55vw;color:white;font:normal 2.8vw/1 var(--label)}
+main.night~dialog :is(#scene,#readout) h3{font-size:2.39vw}
+#scene p,#tv #tvHelp{margin:0;padding:0;background:none;color:white;font:600 1.64vw/1.18 Score}
+#readout .glass{display:grid;align-content:center;justify-items:center;gap:1.3vw;color:var(--ice);background:radial-gradient(ellipse,var(--steel),var(--deep))}
+#dial{font:1vw Pixel}
+#readout b{font:normal 2.9vw Race;color:white}
+#segments{display:flex;width:80%;gap:.4vw;transform:skew(-20deg)}
+#segments i{height:.82vw;flex:1;background:#fff4}
+#segments .lit{background:var(--brass)}
+dialog:is(#options,#tv) footer{display:flex;align-items:center;gap:.7vw;border:0;padding:0;color:white;font:600 1.5vw Score;margin:0}
+#options #cancel,#tv .exit,footer kbd,#gallery #closeGallery{
+ width:auto;padding:.38vw 1.35vw;background:var(--deep);border:.13vw solid var(--ice);
+ border-radius:2vw;box-shadow:0 .18vw #0007;color:white;font:600 1.48vw/1.1 Score;margin:0 0 0 auto
+}
+footer kbd{margin:0 0 0 1.2vw;color:var(--ice)}
+footer kbd:first-child{margin:0}
+#gallery button:focus{outline:.18vw solid var(--brass);outline-offset:.13vw}
+#gallery #edition,#gallery button{color:var(--ice)}
+#gallery h2,#gallery button:focus{color:var(--brass)}
+
+/* Projected shadows separate controls from the scene without filtering the full TV surface. */
+dialog:is(#tv,#options) :is(header,footer),#scene p,#tv #tvHelp,#options #scene h3,#tv #readout h3{
+ text-shadow:0 .13vw .16vw #000,0 0 .6vw #000
+}
+#options #routes button:not(:focus),#tv #switches button:not(:focus){box-shadow:inset 0 -.14vw var(--edge),.16vw .28vw .32vw #0007}
+.deck .glass{box-shadow:0 0 0 .24vw var(--trim),.38vw .58vw var(--steel),.6vw 1.2vw 1.55vw #000b}
+main.night~dialog .deck .glass{box-shadow:0 0 0 .18vw #b91f2e,.38vw .62vw #490613,.6vw 1.2vw 1.55vw #000c}
+main~#gallery{
+ background:linear-gradient(145deg,#113b6bf5,#031632f7 55%,#061933f7);
+ box-shadow:inset 0 .12vw .12vw #d7f3ff40,0 .42vw #00132b,0 1.1vw 2.5vw #000c
+}
+main.night~#gallery{
+ background:linear-gradient(145deg,#29080cf5,#080405fa 55%,#150608fa);
+ box-shadow:inset 0 .12vw .12vw #ff929440,0 .42vw #46020c,0 1.1vw 2.5vw #000c
+}
+
+/* Local menu typography. */
+@font-face{font-family:Orbitron;src:url(orbitron.ttf) format('truetype');font-weight:400 900}
+@font-face{font-family:Rajdhani;src:url(rajdhani.woff) format('woff');font-weight:600}
+dialog{--display:Orbitron,Boost,sans-serif;--ui:Rajdhani,Score,sans-serif}
+dialog:is(#options,#tv,#gallery) h2,
+#options #routes strong,dialog:is(#options,#tv) .lamp,#options #scene h3,#tv #readout h3,
+#tv #readout b {
+ font-family:var(--display);font-weight:800
+}
+dialog:is(#options,#tv) h2,main.night~dialog:is(#options,#tv) h2{font-size:3.85vw;letter-spacing:.06em;font-weight:900}
+dialog:is(#options,#tv) .lamp{font-size:1.38vw;letter-spacing:.12em}
+#options #routes strong,main.night~#options #routes strong{font-size:1.53vw;white-space:nowrap}
+#options #scene h3,#tv #readout h3,main.night~dialog :is(#scene,#readout) h3{font-size:2.05vw;line-height:1.13}
+#tv #readout b{font-size:2.28vw}
+#options #routes span,#tv #switches strong,#tv #switches button,#options #routes [data-room]:before,
+#options #routes [aria-pressed=true]:after,#scene p,#tv #tvHelp,dialog:is(#tv,#options) footer,
+dialog footer kbd,#options #cancel,#tv .exit,#gallery #closeGallery,
+#gallery p {
+ font-family:var(--ui);font-weight:600
+}
+#options #routes span,#tv #switches strong{font-size:1.42vw}
+#tv #switches button{font-size:1.58vw}
+#scene p,#tv #tvHelp{font-size:1.53vw;line-height:1.2}
+#scene small,#readout small,#dial,#edition,#gallery button,
+main.inputs h1,main.inputs.night h1,main.inputs nav strong{
+ font-family:Orbitron,Boost,sans-serif;font-weight:750;letter-spacing:.07em
+}
+#scene small,#readout small,#gallery button,#edition{font-size:1.04vw}
+#gallery h2{font-size:2.53vw}
+
+/* Night Shift marquee type. Keep instructions, numbers and remote hints legible. */
+@font-face{font-family:Nosifer;src:url(nosifer-Nosifer-Regular.ttf) format('truetype')}
+@font-face{font-family:Creepster;src:url(creepster-Creepster-Regular.ttf) format('truetype')}
+main.night~dialog[id]{--display:Creepster,Score,sans-serif}
+main.night~dialog:is(#options,#tv,#gallery) h2,
+main.inputs.night h1{
+ font:400 2vw/1.23 Nosifer,Creepster,sans-serif;letter-spacing:.02em;
+ color:#fff4df;text-shadow:.05vw .13vw #9e0012,.11vw .25vw #320006,0 .28vw .5vw #000
+}
+main.night~dialog:is(#options,#tv) h2{font-size:3.4vw;transform:rotate(-2deg)}
+main.night~dialog:is(#options,#tv) h2:after{content:none}
+main.night~dialog:is(#options,#tv) .lamp{font:400 1.88vw Creepster;letter-spacing:.085em}
+main.night~#options #routes strong{font:400 2.12vw/1 Creepster;letter-spacing:.045em}
+main.night~#tv #switches span{font:400 1.72vw/1 Creepster;letter-spacing:.035em}
+main.night~dialog:is(#options,#tv) :is(#scene,#readout) h3{
+ font:400 2.85vw/1.05 Creepster;letter-spacing:.035em
+}
+main.night~#tv #readout b{font:600 2.6vw Rajdhani,Score,sans-serif}
+main.night~#gallery h2{font:400 2.9vw/1.1 Creepster;letter-spacing:.025em}

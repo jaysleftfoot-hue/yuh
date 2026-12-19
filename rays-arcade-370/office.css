@@ -1,0 +1,55 @@
+/* Framed prints follow the perspective of the two party room walls. */
+.painting,#print.mural{background-image:url(murals.webp);background-size:400% 200%}
+.painting{position:absolute;z-index:1}
+.library .painting{display:none}
+#tour,#east{
+ top:11.25%;width:7.75%;height:15.7%;border:.21vw solid #391d10;
+ box-shadow:0 0 0 .1vw #ae8251,0 .22vw .5vw #000a;filter:brightness(.82) sepia(.12)
+}
+#tour{left:4.9%;transform:perspective(25vw) rotateY(14deg)}
+#east{right:4.75%;transform:perspective(25vw) rotateY(-14deg)}
+.night #tour,.night #east{filter:brightness(.72) saturate(.9);border-color:#171316;box-shadow:0 0 0 .1vw #584541,0 .2vw .5vw black}
+#east:hover,#tour:hover{outline:.13vw solid gold;filter:none}
+#gallery{width:69vw;min-height:35vw;background:linear-gradient(120deg,#182c46,#081224);border-color:#e2b959}
+#print{margin-right:2.5vw;box-shadow:0 0 0 .18vw #896a43,0 0 0 .4vw #1f1613}
+#print.mural{width:31vw;height:31vw}
+#edition{display:block;margin-top:4vw;color:#78e6f6;font-size:.89vw}
+#gallery h2{margin:1.5vw 0;color:#ffdb78}
+#gallery p{padding:0 1vw;min-height:8vw;font-size:1.76vw}
+#closeGallery{position:absolute;right:1.3vw;top:1vw}
+#clock{position:absolute;right:1.95vw;top:1.45vw;background:#04070ddd;padding:.32vw .8vw;color:#ffdf95;font:600 1.56vw Score;border-left:.25vw solid #ffdf95}
+.library #clock{display:none}
+main[data-outline="Bright white"]{--ring:#fff}
+main[data-outline="Cyan"]{--ring:#38ffff}
+main:not(.library) nav button:focus:before{border-color:var(--ring,#ffdf71);box-shadow:0 0 .8vw var(--ring,#ff9920),inset 0 0 .5vw var(--ring,#ff9729)}
+main:not(.library) nav button:focus:after{border-top-color:var(--ring,#ffdf71)}
+main[data-outline]:not([data-outline=Gold]).library nav button:focus{outline:.32vw solid var(--ring);box-shadow:0 0 1vw var(--ring)}
+.large:not(.library) :is(#lg,#settings,#switch){font:600 1.78vw Score}
+.large:not(.library) #label,.large.library:not(.inputs) #label{font:600 2.2vw Score}
+.large.inputs nav button span{font-size:2.2vw}
+body.asleep:after,body.asleep dialog[open]:after{content:'';position:fixed;inset:0;z-index:9999;background:#000e;pointer-events:none}
+#options{width:49vw;padding:1.6vw 2.1vw;background:linear-gradient(130deg,#112c46,#050e1b)}
+#options button{display:flex;align-items:center;justify-content:space-between;margin:.35vw 0;padding:.68vw 1vw;border-bottom:1px solid #46658166}
+#options strong{font-size:2vw}
+#options span{font-size:1.5vw}
+#options #motion span{position:static}
+#options [data-room] strong{padding-right:1vw}
+#options [aria-pressed=true]:after{position:static;order:2;font-size:.72vw}
+#options [aria-pressed=true] span{margin-right:auto}
+#options #cancel{margin-top:.8vw}
+#tv{
+ --glow:#ffda70;--cool:#8ce3f7;
+ background:radial-gradient(ellipse at top left,#143b56,#071327 66%,#040812);
+ color:#fff5dc;width:76vw;padding:2vw 2.6vw;border:.18vw solid var(--cool);
+ box-shadow:0 0 0 .45vw #040a13,0 1.5vw 4vw #000;overflow:hidden
+}
+#tv::backdrop{background:#02040ae8}
+#tv header{display:flex;align-items:center;border-bottom:.14vw solid #799daf88;padding-bottom:1.3vw;gap:2.5vw}
+#tv h2{font:1.68vw Pixel;margin:0;color:var(--glow);text-shadow:0 .2vw #a13f2d}
+#tv .exit{margin-left:auto;color:var(--cool);font-size:.91vw;padding:.5vw}
+#tv footer{font:.83vw Pixel;color:var(--cool);text-align:center;margin-top:1.5vw}
+#tv button:is(:hover,:focus){outline:.2vw solid var(--glow);color:#fff9d5;background-color:#284862}
+#switches{display:grid;grid-template-rows:repeat(5,4.1vw);grid-auto-flow:column;grid-auto-columns:1fr;gap:.6vw 2vw;margin:1.5vw 0}
+#switches button{display:flex;justify-content:space-between;align-items:center;padding:0 .7vw;border-bottom:.08vw solid #56748d;font:600 1.78vw Score}
+#switches strong{color:var(--glow);font:600 1.6vw Score}
+#tvHelp{font:600 1.75vw/1.25 Score;margin:0;color:#c7dfef;min-height:4.5vw;padding:.55vw .9vw;background:#050f20}
