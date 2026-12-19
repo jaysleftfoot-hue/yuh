@@ -22,6 +22,9 @@ function housing(button,index){
  for(const [key,value] of Object.entries({weight:w,rise:h+'%',radius:r+'%',trim:c,wide:(w*.17)+'vw',tall:(h*.35)+'vw'}))button.style.setProperty('--'+key,value);
  let cap=button.querySelector('.crest');
  if(!cap){cap=document.createElement('i');cap.className='crest';cap.setAttribute('aria-hidden','true');button.append(cap)}
- cap.innerHTML='<svg viewBox="0 0 160 28" fill="#080911" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+shape+'</svg>';
+ // Parse each ornament once; every cabinet of that theme gets a copy of the same nodes.
+ if(!crests[index]){const t=document.createElement('template');t.innerHTML='<svg viewBox="0 0 160 28" fill="#080911" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+shape+'</svg>';crests[index]=t.content}
+ cap.replaceChildren(crests[index].cloneNode(true));
 }
+const crests=[];
 dock.forEach((el,i)=>housing(el,i===7?14:i));

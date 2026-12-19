@@ -558,11 +558,13 @@ if (glass) {
     if (main.classList.contains('library') || busy) restore();
   });
 }
+const titleOrder = new Intl.Collator();
 function buildLibrary(apps) {
   const visible = apps.filter(app => app.kind !== "input" && typeof app.title === "string" && app.title.trim() && app.visible !== false &&
     app.launchable !== false && app.id !== 'com.rays.arcade.home');
   const sort = tvValue('sort');
-  if (sort !== 'Default' || !glass) visible.sort((a,b) => a.title.localeCompare(b.title) * (sort === 'Z–A' ? -1 : 1));
+  // One shared collator: the same order as localeCompare without rebuilding it for every comparison.
+  if (sort !== 'Default' || !glass) visible.sort((a,b) => titleOrder.compare(a.title, b.title) * (sort === 'Z–A' ? -1 : 1));
   return visible.length ? visible.map(cabinet) : null;
 }
 // Prepare menus while the TV is idle: the app list and its cabinets, then fonts and art, one item at a time.
@@ -782,4 +784,9 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.addEventListener('pagehide', flushPreferences);
-window.addEventListener('load', () => scheduleWarm(), {once:true});
+// Ask the TV for the app list at launch: the request costs the page nothing while it waits,
+// so an early My Apps press does not wait for the system service. Building cabinets stays idle work.
+window.addEventListener('load', () => {
+  if (glass || window.PalmServiceBridge) catalogue().catch(() => {});
+  scheduleWarm(600);
+}, {once:true});

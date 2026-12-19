@@ -27,7 +27,9 @@ const instrument=()=>{
   addEventListener('keydown',e=>{ e.__t0=performance.now(); e.__before=document.activeElement; },true);
   addEventListener('keydown',e=>{
     const t1=performance.now();
-    const rec={code:e.keyCode,repeat:e.repeat,ts:e.timeStamp,handler:t1-e.__t0,before:e.__before,after:document.activeElement};
+    const row=[...document.querySelector('nav').children];
+    const rec={code:e.keyCode,repeat:e.repeat,ts:e.timeStamp,handler:t1-e.__t0,bi:row.indexOf(e.__before),ai:row.indexOf(document.activeElement),
+      n:row.length,wrap:localStorage.getItem('tv:wrap')==='On',view:document.querySelector('main').className};
     log.keys.push(rec);
     requestAnimationFrame(()=>{ const ch=new MessageChannel(); ch.port1.onmessage=()=>{ rec.frame=performance.now()-rec.ts; rec.visible=visible(document.activeElement); }; ch.port2.postMessage(0); });
   });
@@ -74,16 +76,14 @@ async function hold(page,key,repeats,every=60){
 }
 
 // Pulls key records since index `from`, classifies missed steps for arrow keys in a row.
-async function takeKeys(page,from,{wrap=false}={}){
+async function takeKeys(page,from){
   await page.waitForTimeout(120);
-  return page.evaluate(([from,wrap])=>__menuLog.keys.slice(from).map(r=>{
-    const row=[...document.querySelector('nav').children];
-    const bi=row.indexOf(r.before), ai=row.indexOf(r.after);
+  return page.evaluate(from=>__menuLog.keys.slice(from).map(r=>{
     let expected=null;
-    if(bi>=0 && (r.code===37||r.code===39) ){ const n=bi+(r.code===39?1:-1); expected=wrap?(n+row.length)%row.length:Math.max(0,Math.min(row.length-1,n)); }
-    const moved=expected===null||expected===bi||ai===expected;
-    return {code:r.code,repeat:r.repeat,handler:r.handler,frame:r.frame,eventDur:r.eventDur||null,missed:!moved||(expected!==null&&r.visible===false)};
-  }),[from,wrap]);
+    if(r.bi>=0 && (r.code===37||r.code===39)){ const n=r.bi+(r.code===39?1:-1); expected=r.wrap?(n+r.n)%r.n:Math.max(0,Math.min(r.n-1,n)); }
+    const moved=expected===null||expected===r.bi||r.ai===expected;
+    return {code:r.code,repeat:r.repeat,view:r.view,handler:r.handler,frame:r.frame,eventDur:r.eventDur||null,missed:!moved||(expected!==null&&r.visible===false)};
+  }),from);
 }
 const keyCount=page=>page.evaluate(()=>__menuLog.keys.length);
 const longFrames=(page,since=0)=>page.evaluate(s=>__menuLog.long.filter(l=>l.start>=s),since);
