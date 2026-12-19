@@ -143,7 +143,7 @@ dialog footer kbd,#options #cancel,#tv .exit,#gallery #closeGallery,
 #tv #switches button{font-size:1.58vw}
 #scene p,#tv #tvHelp{font-size:1.53vw;line-height:1.2}
 #scene small,#readout small,#dial,#edition,#gallery button,
-main.inputs h1,main.inputs.night h1,main.inputs nav strong{
+main.inputs h1,main.inputs.night h1,main nav.inrow strong{
  font-family:Orbitron,Boost,sans-serif;font-weight:750;letter-spacing:.07em
 }
 #scene small,#readout small,#gallery button,#edition{font-size:1.04vw}
@@ -198,8 +198,8 @@ main.large.library:not(.inputs) #label{font-size:2.12vw;letter-spacing:.02em}
 main.library:not(.inputs) #cycle{font:400 1.63vw/1 Hardline,Score,sans-serif;letter-spacing:.11em}
 main.library h1,main.inputs h1{font:400 3.26vw/1 Deco,Orbit,sans-serif;letter-spacing:.05em}
 main.inputs.night h1{font:400 3.32vw/1 Hardline,Score,sans-serif;letter-spacing:.15em}
-main.inputs nav strong{font:700 1.38vw/1 Orbit,Score,sans-serif;letter-spacing:.12em}
-main.inputs.night nav strong{font:400 1.85vw/1 Hardline,Score,sans-serif;letter-spacing:.1em}
+main nav.inrow strong{font:700 1.38vw/1 Orbit,Score,sans-serif;letter-spacing:.12em}
+main.night nav.inrow strong{font:400 1.85vw/1 Hardline,Score,sans-serif;letter-spacing:.1em}
 main.inputs #label{font:400 1.68vw/1 Hardline,Score,sans-serif;letter-spacing:.11em}
 main #message{font:600 1.65vw/1.25 Score,sans-serif}
 main:not(.night)~dialog:is(#options,#tv,#gallery) h2{

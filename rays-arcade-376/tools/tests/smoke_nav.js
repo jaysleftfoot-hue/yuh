@@ -20,7 +20,7 @@ async function open(b,{room='classic',glass=false,extra={}}={}){
 }
 const st=p=>p.evaluate(()=>({id:document.activeElement?.dataset?.id,night:document.querySelector('main').classList.contains('night'),
   library:document.querySelector('main').classList.contains('library'),inputs:document.querySelector('main').classList.contains('inputs'),
-  label:document.querySelector('#label').textContent,launches:[...__launches],tiles:[...document.querySelectorAll('nav button')].map(b=>b.dataset.id),
+  label:document.querySelector('#label').textContent,launches:[...__launches],tiles:[...document.querySelectorAll('nav:not(.away) button')].map(b=>b.dataset.id),
   settings:document.querySelector('#options').open,gallery:document.querySelector('#gallery').open,title:document.querySelector('#printTitle').textContent}));
 const goDock=async(p,i)=>{await p.evaluate(i=>dock[i].focus(),i);await p.waitForTimeout(80)};
 (async()=>{const b=await chromium.launch();
@@ -38,7 +38,7 @@ const goDock=async(p,i)=>{await p.evaluate(i=>dock[i].focus(),i);await p.waitFor
   await L.press(p,'ArrowUp');await p.waitForTimeout(300);s=await st(p);ok(!s.inputs&&!s.library,`${room}: Up returns home`);
   // My Apps order and saved focus.
   await goDock(p,5);await L.press(p,'Enter');await p.waitForTimeout(500);s=await st(p);
-  const sorted=[...s.tiles].sort((a,b)=>0);const titles=await p.evaluate(()=>[...document.querySelectorAll('nav button')].map(b=>b.getAttribute('aria-label')));
+  const sorted=[...s.tiles].sort((a,b)=>0);const titles=await p.evaluate(()=>[...document.querySelectorAll('nav:not(.away) button')].map(b=>b.getAttribute('aria-label')));
   ok(s.library&&JSON.stringify(titles)===JSON.stringify([...titles].sort((a,b)=>a.localeCompare(b))),`${room}: My Apps lists apps A–Z standalone (${titles.join(', ')})`);
   await L.press(p,'ArrowRight');await L.press(p,'ArrowRight');await p.waitForTimeout(400);const chosen=(await st(p)).id;
   await L.press(p,'Escape');await p.waitForTimeout(400);await goDock(p,5);await L.press(p,'Enter');await p.waitForTimeout(500);s=await st(p);
@@ -68,7 +68,7 @@ const goDock=async(p,i)=>{await p.evaluate(i=>dock[i].focus(),i);await p.waitFor
   await goDock(p,7);await L.press(p,'Enter');await p.waitForTimeout(300);s=await st(p);ok(s.launches.at(-1)==='app:com.tvweb.iptv',`${room}: Glasshouse: IPTV opens (${s.launches.at(-1)})`);
   await goDock(p,0);await L.press(p,'ArrowDown');await p.waitForTimeout(500);s=await st(p);ok(s.tiles.join()==='hdmi1,hdmi2,hdmi3,hdmi4',`${room}: Glasshouse: HDMI 1–4 from live inputs (${s.tiles.join(' ')})`);
   await L.press(p,'ArrowUp');await p.waitForTimeout(300);await goDock(p,5);await L.press(p,'Enter');await p.waitForTimeout(500);
-  const order=await p.evaluate(()=>[...document.querySelectorAll('nav button')].map(b=>b.dataset.id).join());
+  const order=await p.evaluate(()=>[...document.querySelectorAll('nav:not(.away) button')].map(b=>b.dataset.id).join());
   ok(order==='youtube.leanback,netflix,amazon,com.tvweb.iptv,com.rays.nxe.dashboard,spotify,plex,hulu',`${room}: Glasshouse: My Apps keeps the catalogue order`);
   ok(!errors.length,`${room}: Glasshouse: no page errors ${errors.join(' ')}`);await p.close();
  }

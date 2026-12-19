@@ -36,10 +36,10 @@ main.large #clock{font-size:2.23vw}
 .library #clock{display:none}
 main[data-outline="Bright white"]{--ring:#fff}
 main[data-outline="Cyan"]{--ring:#38ffff}
-main:not(.library) nav button:focus:before{border-color:var(--ring,#ffdf71);box-shadow:0 0 .8vw var(--ring,#ff9920),inset 0 0 .5vw var(--ring,#ff9729)}
-main:not(.library) nav button:focus:after{border-top-color:var(--ring,#ffdf71)}
-main[data-outline]:not([data-outline=Gold]).library nav button:focus{outline:.32vw solid var(--ring);box-shadow:0 0 1vw var(--ring)}
-.large.inputs nav button span{font-size:2.2vw}
+main nav.dock button:focus:before{border-color:var(--ring,#ffdf71);box-shadow:0 0 .8vw var(--ring,#ff9920),inset 0 0 .5vw var(--ring,#ff9729)}
+main nav.dock button:focus:after{border-top-color:var(--ring,#ffdf71)}
+main[data-outline]:not([data-outline=Gold]) nav:is(.apps,.inrow) button:focus{outline:.32vw solid var(--ring);box-shadow:0 0 1vw var(--ring)}
+.large nav.inrow button span{font-size:2.2vw}
 body.asleep:after,body.asleep dialog[open]:after{content:'';position:fixed;inset:0;z-index:9999;background:#000e;pointer-events:none}
 #options{width:49vw;padding:1.6vw 2.1vw;background:linear-gradient(130deg,#112c46,#050e1b)}
 #options button{display:flex;align-items:center;justify-content:space-between;margin:.35vw 0;padding:.68vw 1vw;border-bottom:1px solid #46658166}

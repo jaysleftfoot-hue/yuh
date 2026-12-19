@@ -27,7 +27,7 @@ const instrument=()=>{
   addEventListener('keydown',e=>{ e.__t0=performance.now(); e.__before=document.activeElement; },true);
   addEventListener('keydown',e=>{
     const t1=performance.now();
-    const row=[...document.querySelector('nav').children];
+    const row=[...document.querySelector('nav:not(.away)').children];
     const rec={code:e.keyCode,repeat:e.repeat,ts:e.timeStamp,handler:t1-e.__t0,bi:row.indexOf(e.__before),ai:row.indexOf(document.activeElement),
       n:row.length,wrap:localStorage.getItem('tv:wrap')==='On',view:document.querySelector('main').className};
     log.keys.push(rec);

@@ -1,10 +1,21 @@
 const main = document.querySelector('main');
-const nav = document.querySelector('nav');
-const dock = Array.from(nav.children);
+// Three persistent rows: Home cabinets, My Apps and HDMI inputs. Only the row on screen is rendered;
+// the others keep their style and layout under content-visibility, so changing screens re-styles nothing.
+// `nav` is always the row on screen.
+const dockRow = document.querySelector('nav.dock'), appsRow = document.querySelector('nav.apps'), inputsRow = document.querySelector('nav.inrow');
+const rows = [dockRow, appsRow, inputsRow];
+let nav = dockRow;
+function showRow(row) {
+  if (nav === row) return;
+  row.classList.remove('away');
+  nav.classList.add('away');
+  nav = row;
+}
+const dock = Array.from(dockRow.children);
 const label = document.querySelector('#label');
 const message = document.querySelector('#message');
 const pending = new Set();
-let timeout, busy = false, selected = dock[0], library;
+let timeout, busy = false, selected = dock[0], library, shownLibrary = null;
 // The home row always fits the screen, so focusing one of its cabinets never needs
 // the browser's scroll-into-view check (a forced layout on every remote press).
 const still = {preventScroll:true};
@@ -214,8 +225,11 @@ cycle.onclick = () => {
 function showLibrary() {
   main.classList.add('library');
   main.querySelector('h1').textContent = 'MY APPS';
-  nav.setAttribute('aria-label','My Apps');
-  nav.replaceChildren(...library);
+  if (shownLibrary !== library) {
+    appsRow.replaceChildren(...library);
+    shownLibrary = library;
+  }
+  showRow(appsRow);
   forgetShelf();
   const last = tvValue('remember') === 'On' && preference('lastApp');
   const first = library.find(button => button.dataset.id === last) || library[0];
@@ -235,8 +249,7 @@ function restore() {
   clearTimeout(timeout);
   main.classList.remove('library','inputs');
   switcher.textContent = '▼ HDMI INPUTS';
-  nav.setAttribute('aria-label','TV shortcuts');
-  if (nav.firstElementChild!==dock[0]) nav.replaceChildren(...dock);
+  showRow(dockRow);
   selected.focus(still);
 }
 const glass = window.Glasshouse;
@@ -322,7 +335,7 @@ async function launch(button) {
   return glassCall('open', target.kind || 'app', target.id);
 }
 const switcher = document.querySelector('#switch');
-let revision = 0, lastInput = null;
+let revision = 0, lastInput = null, inputsKey = '';
 function portNumber(input) {
   const match = String(input.port || '').match(/^(?:hdmi[ ._-]*)?(\d+)$/i)
     || (input.id + ' ' + input.title).match(/hdmi[ ._-]*(\d+)\b/i);
@@ -349,7 +362,7 @@ function updateInputTheme() {
   const night = main.classList.contains('night');
   main.querySelector('h1').textContent = night ? 'SECURITY FEEDS' : 'PLAYER SELECT';
   const names = night ? nightInputNames : dayInputNames;
-  for (const tile of nav.children) {
+  for (const tile of inputsRow.children) {
     const slot=Number(tile.dataset.slot);
     if (!night) attachPortrait(tile,slot);
     tile.querySelector('b').textContent=names[slot];
@@ -360,11 +373,15 @@ async function showInputs() {
   const current = ++revision;
   main.classList.add('library','inputs');
   switcher.textContent = '▲ HOME';
-  nav.setAttribute('aria-label','HDMI inputs');
-  nav.replaceChildren();
+  // Standalone ports are fixed and a cached catalogue answers before the next frame, so the tiles
+  // already in the row stay (with their style and layout) unless the list changes. Only a real
+  // request clears the row, so stale tiles are never reachable while it loads.
+  const waits = glass && !(catalogueCache && performance.now() - catalogueTime < 15000);
+  if (waits) { inputsRow.replaceChildren(); inputsKey = ''; }
+  showRow(inputsRow);
   // The focused cabinet just left the page. Give OK, Up and Back a target while the list loads:
   // the Home control, which returns home.
-  switcher.focus(still);
+  if (waits) switcher.focus(still);
   lastInput = null;
   updateInputTheme();
   label.textContent = 'Loading inputs…';
@@ -376,38 +393,44 @@ async function showInputs() {
       : [1,2,3,4].map(port => ({port,id:'com.webos.app.hdmi'+port}));
     if (current !== revision) return;
     ports.sort((a,b) => portNumber(a)-portNumber(b));
-    const fragment=document.createDocumentFragment();
-    for (const port of ports) {
-      const tile = document.createElement('button');
-      tile.dataset.id = port.id;
-      tile.dataset.kind = 'input';
-      const title = 'HDMI ' + portNumber(port);
-      const name = String(port.title || '').replace(/^HDMI\s*\d+\s*[-:–]?\s*/i,'');
-      const physical = portNumber(port);
-      const slot = (physical - 1) % 4;
-      tile.dataset.slot = slot;
-      tile.dataset.port = physical;
-      tile.style.setProperty('--offset', slot * 100 / 3 + '%');
-      const number = document.createElement('strong');
-      number.textContent = title;
-      const character = document.createElement('b');
-      const caption = document.createElement('span');
-      caption.textContent = name || 'Input ' + physical;
-      tile.append(number, character, caption);
-      tile.setAttribute('aria-label',name ? title + ' • ' + name : title);
-      fragment.append(tile);
+    const key = ports.map(port => port.id + '|' + portNumber(port) + '|' + (port.title || '')).join('\n');
+    if (key !== inputsKey || inputsRow.children.length !== ports.length) {
+      inputsKey = key;
+      const fragment=document.createDocumentFragment();
+      for (const port of ports) {
+        const tile = document.createElement('button');
+        tile.dataset.id = port.id;
+        tile.dataset.kind = 'input';
+        const title = 'HDMI ' + portNumber(port);
+        const name = String(port.title || '').replace(/^HDMI\s*\d+\s*[-:–]?\s*/i,'');
+        const physical = portNumber(port);
+        const slot = (physical - 1) % 4;
+        tile.dataset.slot = slot;
+        tile.dataset.port = physical;
+        tile.style.setProperty('--offset', slot * 100 / 3 + '%');
+        const number = document.createElement('strong');
+        number.textContent = title;
+        const character = document.createElement('b');
+        const caption = document.createElement('span');
+        caption.textContent = name || 'Input ' + physical;
+        tile.append(number, character, caption);
+        tile.setAttribute('aria-label',name ? title + ' • ' + name : title);
+        fragment.append(tile);
+      }
+      inputsRow.replaceChildren(fragment);
     }
     if (!ports.length) forgetCatalogue();
-    nav.append(fragment);
     updateInputTheme();
     label.textContent = ports.length ? '← →  SELECT   •   OK TO CONNECT' : 'No visible HDMI inputs • Press Up or OK to return';
     const port = Number(tvValue('port').slice(-1));
     // Move to the preferred input only if the remote has not gone somewhere else meanwhile.
     const waiting = document.activeElement;
-    if (waiting === switcher || waiting === document.body || !waiting)
-      (nav.querySelector('[data-port="' + port + '"]') || nav.firstElementChild || switcher).focus();
+    if (!waits || waiting === switcher || waiting === document.body || !waiting)
+      (inputsRow.querySelector('[data-port="' + port + '"]') || inputsRow.firstElementChild || switcher).focus();
   } catch {
     if (current !== revision) return;
+    inputsRow.replaceChildren();
+    inputsKey = '';
     label.textContent = 'Inputs unavailable • Press Up or OK to return';
     // The old tiles are gone, so give OK something to answer: the Home control.
     switcher.focus();
@@ -556,6 +579,8 @@ function openSettings(target) {
   if (busy || options.open || main.classList.contains('library')) return;
   message.hidden = true;
   showDialog(options, target || options.querySelector('[aria-pressed=true]'));
+  // The shift can only be changed in here: let the idle warm-up prepare the other shift's art now.
+  if (!otherShiftWanted) { otherShiftWanted = true; scheduleWarm(); }
 }
 settings.onclick = () => openSettings();
 function closeSettings() {
@@ -634,6 +659,7 @@ function nextWarmJob() {
   if (focus >= 0 && loops) art.push('front-' + shift + focus + '.gif');
   art.push('#library');
   for (const family of cabinetFonts) art.push('font:' + family);
+  art.push('#rehearse');
   art.push('party-room.webp', ...themes.map((_, i) => 'app-' + (shift === 'n' && i < 7 && i !== 3 ? 'n' : 'd') + i + '.webp'));
   if (matchMedia('(aspect-ratio:16/9)').matches) {
     art.push('hall-' + shift + '.webp', ...dock.map((_,i) => 'ring-' + i + '.webp'));
@@ -641,16 +667,37 @@ function nextWarmJob() {
   for (const family of menuFonts) art.push('font:' + family);
   art.push(shift === 'n' ? 'blackout.webp' : 'diamond.webp', shift === 'n' ? 'feeds.webp' : '#portraits');
   if (loops) for (let i = 0; i < 8; i++) art.push('front-' + shift + i + '.gif');
-  art.push('postcards.webp', 'hall-' + other + '.webp', ...[0,1,2,4,5,6].map(i => 'app-' + other + i + '.webp'));
-  for (let i = 0; i < 8; i++) art.push('front-' + other + i + '.png');
-  art.push(shift === 'n' ? 'diamond.webp' : 'blackout.webp', shift === 'n' ? '#portraits' : 'feeds.webp');
+  art.push('postcards.webp');
+  // The other shift's art waits until Settings, the only place the shift changes, has been opened:
+  // about 17 MiB of decoded images a session does not hold unless a flip is possible.
+  if (otherShiftWanted) {
+    art.push('hall-' + other + '.webp', ...[0,1,2,4,5,6].map(i => 'app-' + other + i + '.webp'));
+    for (let i = 0; i < 8; i++) art.push('front-' + other + i + '.png');
+    art.push(shift === 'n' ? 'diamond.webp' : 'blackout.webp', shift === 'n' ? '#portraits' : 'feeds.webp');
+  }
   for (const key of art) {
     if (key === '#library') { if (wantsLibrary() && !warmed.has('#library-busy')) return key; continue; }
+    if (key === '#rehearse') { if (library && rehearsed !== library && nav !== appsRow && !busy && !panels.some(panel=>panel.open)) return key; continue; }
     if (!warmed.has(key)) return key;
   }
   return null;
 }
+// Lay My Apps out once while it is still invisible, so its first open costs what later opens cost.
+// The row's style does not depend on the screen shown, and content-visibility keeps the result.
+let rehearsed = null, otherShiftWanted = false;
+function rehearseLibrary() {
+  rehearsed = library;
+  if (shownLibrary !== library) {
+    appsRow.replaceChildren(...library);
+    shownLibrary = library;
+  }
+  appsRow.style.contentVisibility = 'visible';
+  fitTitles(library);
+  void appsRow.scrollWidth; // forces the style and layout pass that content-visibility then keeps
+  appsRow.style.contentVisibility = '';
+}
 function runWarmJob(key) {
+  if (key === '#rehearse') { rehearseLibrary(); return Promise.resolve(); }
   if (key === '#library') {
     warmed.add('#library-busy');
     const job = catalogue();
@@ -714,7 +761,7 @@ async function activate(button) {
     notice(id === 'library' ? 'App list unavailable. Try LG Home.' : 'Could not launch ' + (button.getAttribute('aria-label') || button.textContent));
   } finally { if (current===revision) busy = false; }
 }
-nav.addEventListener('focusin', event => {
+const onRowFocus = event => {
   const item = event.target;
   if (item.dataset.theme) {
     activeCabinet = item;
@@ -725,15 +772,20 @@ nav.addEventListener('focusin', event => {
   else if (item.dataset.kind === 'input') lastInput = item;
   if (!main.classList.contains('inputs')) label.textContent = item.getAttribute('aria-label') || item.textContent;
   if (!message.hidden) message.hidden = true;
-});
-nav.onpointermove = event => {
+};
+const onRowPointer = event => {
   const item=event.target.closest('button');
   if (item && item!==document.activeElement) focusHome(item);
 };
-nav.onclick = event => {
+const onRowClick = event => {
   const item = event.target.closest('button');
   if (item) activate(item);
 };
+for (const row of rows) {
+  row.addEventListener('focusin', onRowFocus);
+  row.onpointermove = onRowPointer;
+  row.onclick = onRowClick;
+}
 document.onkeydown = event => {
   const code = event.keyCode;
   if (event.repeat && (code === 27 || code === 461)) {

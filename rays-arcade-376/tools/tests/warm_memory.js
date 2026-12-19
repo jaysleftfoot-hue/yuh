@@ -23,7 +23,7 @@ const rss=pids=>pids.reduce((t,p)=>{try{return t+Number(/VmRSS:\s+(\d+)/.exec(fs
  out.push(await snap('5 cover/uncover'));
  await page.waitForTimeout(60000);out.push(await snap('60 s idle'));
  const t=async(key,cond,back)=>{const since=await page.evaluate(()=>performance.now());if(key==='tour')await page.evaluate(()=>tour.click());else await L.press(page,key);const ms=await L.timeUntil(page,cond,since);await page.waitForTimeout(500);await L.press(page,back);await page.waitForTimeout(800);return ms?.toFixed(0)};
- const hdmi=await t('ArrowDown',"document.querySelector('nav [data-kind=input]')",'ArrowUp');
+ const hdmi=await t('ArrowDown',"document.querySelector('nav:not(.away) [data-kind=input]')",'ArrowUp');
  const set=await t('ArrowUp',"document.querySelector('#options').open",'Escape');
  const gal=await t('tour',"document.querySelector('#gallery').open",'Escape');
  const long=(await L.longFrames(page)).filter(l=>l.start>2000);

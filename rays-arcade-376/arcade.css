@@ -12,14 +12,16 @@ main:not(.library)::before{
 }
 button{font:inherit;color:inherit;outline:0;border:0;padding:0;background:none;cursor:pointer}
 nav{position:absolute;display:flex}
+/* Rows that are not on screen keep their style and layout, so switching screens is a toggle, not a rebuild. */
+nav.away{content-visibility:hidden;visibility:hidden}
 h1{display:none}
-main:not(.library) nav{inset:var(--stage-height) 0 0}
-main:not(.library) nav button{position:relative;flex:1}
-main:not(.library) nav button:focus:before{
+main nav.dock{inset:var(--stage-height) 0 0}
+main nav.dock button{position:relative;flex:1}
+main nav.dock button:focus:before{
  content:'';position:absolute;inset:0 1% 23%;border:.24vw solid #ffdf71;border-radius:.65vw;
  box-shadow:0 0 1vw #ff9920,inset 0 0 .7vw #ff9729
 }
-main:not(.library) nav button:focus:after{
+main nav.dock button:focus:after{
  content:'';position:absolute;top:-3vw;left:calc(50% - 1.3vw);border-inline:1.3vw solid transparent;
  border-top:1.8vw solid #ffdf71;filter:drop-shadow(0 .2vw .2vw black)
 }
@@ -36,15 +38,15 @@ main:not(.library) nav button:focus:after{
 }
 .library #lg,.library:not(.inputs) #switch{display:none}
 .library h1{display:block;text-align:center;font-size:2.6vw;margin:5vh auto;color:#ffedac;text-shadow:0 .25vw #c04939,0 .55vw #14275d}
-.library:not(.inputs) nav{
+nav.apps.apps{
  inset:15% 0 11%;overflow-x:auto;overflow-y:hidden;align-items:center;padding-inline:3.5vw;gap:1.6vw;scrollbar-width:none
 }
 nav::-webkit-scrollbar{display:none}
-.library:not(.inputs) nav button{
+nav.apps.apps button{
  position:relative;flex:0 0 17vw;height:35vw;background:url(room.webp) var(--pos) 100%/710% 100.27% no-repeat;
  opacity:.73;scroll-margin-inline:3.5vw
 }
-.library:not(.inputs) nav button:focus{opacity:1;outline:.24vw solid #ffdc68;box-shadow:0 0 1vw #ffa53b;transform:translateY(-.5vw)}
+nav.apps.apps button:focus{opacity:1;outline:.24vw solid #ffdc68;box-shadow:0 0 1vw #ffa53b;transform:translateY(-.5vw)}
 .cab-name{
  position:absolute;inset:23% 6% 41%;display:flex;align-items:center;justify-content:center;
  border-radius:13%;padding:6%;background:repeating-linear-gradient(#0001 0 2px,#0004 2px 4px),radial-gradient(ellipse,var(--glass),#040812);
@@ -59,7 +61,7 @@ nav::-webkit-scrollbar{display:none}
 #cycle{display:none}
 .library:not(.inputs) #cycle{display:block;position:absolute;right:3.5%;top:4.5%;padding:1vw 0;color:#ffdc68;font-size:.88vw}
 #cycle:hover{color:white}
-.library:not(.inputs) nav button.second{background-image:url(second.webp);background-size:var(--sheet) 100%;background-position:var(--pos) 0}
+nav.apps.apps button.second{background-image:url(second.webp);background-size:var(--sheet) 100%;background-position:var(--pos) 0}
 .second .cab-name{inset:22% 10% 51%;padding:3%}
 
 /* Cabinet lettering is local so the TV can render it offline. */
@@ -94,20 +96,20 @@ nav::-webkit-scrollbar{display:none}
 
 /* Home room and dedicated MLB cabinet */
 main.night.library:not(.inputs){--shade:linear-gradient(#160507c9,#080207fa)}
-main.night.library:not(.inputs) nav button:not(.second):not([data-theme="3"]){background-image:url(night.webp)}
+main.night nav.apps.apps button:not(.second):not([data-theme="3"]){background-image:url(night.webp)}
 main{--room:url(room.webp)}
 main.night{--room:url(night.webp)}
-main:not(.library) nav button{
+main nav.dock button{
  background:linear-gradient(transparent 70%,#030718fa 100%),var(--room) var(--origin) 100%/var(--slice) 100.31%;
 }
-main:not(.library) nav button[data-id="com.rays.nxe.dashboard"]{
+main nav.dock button[data-id="com.rays.nxe.dashboard"]{
  background:linear-gradient(transparent 70%,#030718fa),url(mlb.webp) center/100% 100%;
 }
-main:not(.library) nav button[data-id="com.tvweb.iptv"],
-main.library:not(.inputs) nav button[data-theme="14"]:not(.second){
+main nav.dock button[data-id="com.tvweb.iptv"],
+main nav.apps.apps button[data-theme="14"]:not(.second){
  background:linear-gradient(transparent 70%,#030718ed),url(signal.webp) center/100% 100%;
 }
-main.night:not(.library) nav button:is([data-id="com.rays.nxe.dashboard"],[data-id="com.tvweb.iptv"]){
+main.night nav.dock button:is([data-id="com.rays.nxe.dashboard"],[data-id="com.tvweb.iptv"]){
  filter:brightness(.85) saturate(.86)
 }
 .frontScreen{
@@ -120,7 +122,7 @@ main.night:not(.library) nav button:is([data-id="com.rays.nxe.dashboard"],[data-
  background:repeating-linear-gradient(transparent 0 2px,#05051a1f 2px 3px);
  box-shadow:inset 0 0 .55vw #000b
 }
-main:not(.library) button:focus .frontScreen{filter:brightness(1.13)}
+main .dock button:focus .frontScreen{filter:brightness(1.13)}
 [data-id="com.rays.nxe.dashboard"] .frontScreen{inset:19% 7% 48%}
 .nxe-marquee{
  position:absolute;inset:2% 3.5% auto;height:14.2%;pointer-events:none;
@@ -129,7 +131,7 @@ main:not(.library) button:focus .frontScreen{filter:brightness(1.13)}
 }
 [data-id="com.tvweb.iptv"] .frontScreen,[data-theme="14"] .cab-name{inset:17.6% 10% 54.5%}
 [data-theme="14"] .wordmark{font:2.4vw/1.1 Race;color:#ffdc40;text-shadow:0 .16vw #133087}
-.library:not(.inputs) nav button[data-theme="3"]{background:url(mlb.webp) center/100% 100%}
+nav.apps.apps button[data-theme="3"]{background:url(mlb.webp) center/100% 100%}
 [data-theme="3"] .cab-name{inset:19% 7% 49%;background:linear-gradient(transparent,#00275c66,transparent);box-shadow:none}
 [data-theme="3"] .wordmark{-webkit-text-stroke:.06vw #00275c;text-shadow:.1vw .13vw #00275c,.17vw .21vw #ffd44c}
 #settings{position:absolute;bottom:2.3%;height:5%;left:21%;color:#98ddff;text-shadow:0 .15vw .1vw black}
@@ -166,17 +168,17 @@ main:not(.library) button:focus .frontScreen{filter:brightness(1.13)}
 /* HDMI character select */
 main.inputs{background:repeating-linear-gradient(0deg,#00245712 0 2px,transparent 2px 5px),radial-gradient(ellipse at 50% 45%,#38b6eb,#1857ba 60%,#081747 95%);color:white}
 .inputs h1{margin:7vh auto 0;font:3.8vw Pixel;letter-spacing:-.1vw;color:#fff9d1;text-shadow:0 .3vw #fb952d,0 .62vw #0c1741}
-.inputs nav{inset:18% 3% 13%;align-items:center;justify-content:safe center;gap:2vw;overflow:auto;padding:0 1vw}
-.inputs nav button{--light:#ed343a;--dark:#961331;position:relative;flex:0 0 20vw;height:32vw;overflow:hidden;border:.32vw solid #122245;box-shadow:0 .4vw #021435;scroll-margin:1vw;background:repeating-conic-gradient(from 4deg at 50% 48%,#fff2 0deg 10deg,transparent 10deg 20deg),linear-gradient(var(--dark),var(--light) 60%,var(--dark))}
-.inputs button[data-slot="1"]{--light:#28ca72;--dark:#005d56}
-.inputs button[data-slot="2"]{--light:#ff83bb;--dark:#ae2368}
-.inputs button[data-slot="3"]{--light:#ffbf27;--dark:#de531b}
-.inputs nav button:focus{outline:.38vw solid #ffed6c;transform:translateY(-.55vw);box-shadow:0 .8vw #081633,0 0 1.25vw #fff8}
-.inputs strong,.inputs b,.inputs span{position:absolute;left:0;width:100%;text-align:center}
-.inputs strong{top:0;background:#061535;padding:.92vw 0;font:1.18vw Pixel;color:white}
-.inputs canvas{position:absolute;width:98%;bottom:8vw;left:1%;image-rendering:pixelated}
-.inputs b{bottom:3.6vw;height:4.6vw;font:2.8vw/4.6vw Race;text-transform:uppercase;text-shadow:.17vw .22vw #071131;background:var(--dark);border-top:.2vw solid #fff8}
-.inputs span{bottom:0;background:#061535;font:600 1.8vw/3.6vw Score;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .7vw}
+nav.inrow{inset:18% 3% 13%;align-items:center;justify-content:safe center;gap:2vw;overflow:auto;padding:0 1vw}
+nav.inrow button{--light:#ed343a;--dark:#961331;position:relative;flex:0 0 20vw;height:32vw;overflow:hidden;border:.32vw solid #122245;box-shadow:0 .4vw #021435;scroll-margin:1vw;background:repeating-conic-gradient(from 4deg at 50% 48%,#fff2 0deg 10deg,transparent 10deg 20deg),linear-gradient(var(--dark),var(--light) 60%,var(--dark))}
+.inrow button[data-slot="1"]{--light:#28ca72;--dark:#005d56}
+.inrow button[data-slot="2"]{--light:#ff83bb;--dark:#ae2368}
+.inrow button[data-slot="3"]{--light:#ffbf27;--dark:#de531b}
+nav.inrow button:focus{outline:.38vw solid #ffed6c;transform:translateY(-.55vw);box-shadow:0 .8vw #081633,0 0 1.25vw #fff8}
+.inrow strong,.inrow b,.inrow span{position:absolute;left:0;width:100%;text-align:center}
+.inrow strong{top:0;background:#061535;padding:.92vw 0;font:1.18vw Pixel;color:white}
+.inrow canvas{position:absolute;width:98%;bottom:8vw;left:1%;image-rendering:pixelated}
+.inrow b{bottom:3.6vw;height:4.6vw;font:2.8vw/4.6vw Race;text-transform:uppercase;text-shadow:.17vw .22vw #071131;background:var(--dark);border-top:.2vw solid #fff8}
+.inrow span{bottom:0;background:#061535;font:600 1.8vw/3.6vw Score;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .7vw}
 .inputs #switch,.inputs #label{font:.94vw Pixel;bottom:4%;color:#fff9d1}
 .inputs #switch{left:6%;width:auto}
 .inputs #label{left:28%;right:4%;justify-content:flex-end}
@@ -184,15 +186,15 @@ main.inputs{background:repeating-linear-gradient(0deg,#00245712 0 2px,transparen
 main.inputs.night{background:repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 4px),radial-gradient(ellipse,#28342f,#030709 79%)}
 .inputs.night h1{font:2.6vw Pixel;letter-spacing:.05em;color:#ebf8ee;text-shadow:.15vw 0 #904344,-.13vw 0 #137370}
 .inputs.night h1:before{content:'● REC';color:#ff4346;position:absolute;left:7%;font:bold 1.5vw monospace;text-shadow:none}
-.inputs.night nav button{background:repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 4px),linear-gradient(#0008,transparent 23%,transparent 55%,#020405 94%),url(feeds.webp) var(--offset) 50%/400% 100%;border:.16vw solid #758080;box-shadow:none}
-.inputs.night nav button:focus{outline:.25vw solid #b5ffb0;box-shadow:0 0 1vw #97ffaf66}
-.inputs.night strong{background:none;font:bold 1.55vw monospace;text-align:left;padding:1vw;text-shadow:0 2px black}
-.inputs.night button:focus strong{color:#b5ffb0}
-.inputs.night b{font:2vw/4vw Hardline;letter-spacing:.06em;background:none;border:0;color:#fff}
-.inputs.night span{background:#0006;color:#bdd7cb;font:1.38vw/3.6vw monospace}
+.night nav.inrow button{background:repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 4px),linear-gradient(#0008,transparent 23%,transparent 55%,#020405 94%),url(feeds.webp) var(--offset) 50%/400% 100%;border:.16vw solid #758080;box-shadow:none}
+.night nav.inrow button:focus{outline:.25vw solid #b5ffb0;box-shadow:0 0 1vw #97ffaf66}
+.night .inrow strong{background:none;font:bold 1.55vw monospace;text-align:left;padding:1vw;text-shadow:0 2px black}
+.night .inrow button:focus strong{color:#b5ffb0}
+.night .inrow b{font:2vw/4vw Hardline;letter-spacing:.06em;background:none;border:0;color:#fff}
+.night .inrow span{background:#0006;color:#bdd7cb;font:1.38vw/3.6vw monospace}
 .inputs.night #label,.inputs.night #switch{color:#cde4d7}
 
-.inputs.night canvas{display:none}
+.night .inrow canvas{display:none}
 #label{pointer-events:none}
 
 /* A single active CRT preview */

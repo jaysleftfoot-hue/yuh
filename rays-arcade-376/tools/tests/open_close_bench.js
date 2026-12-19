@@ -1,7 +1,7 @@
 // node tools/tests/open_close_bench.js <dir> [<dir>...] : interleaved, repeated warmed My Apps open and back-home timing.
 // env ROUNDS (browsers per build, default 3), STEPS (moves before leaving, default 0). Medians; headless timing varies by +-15 ms run to run.
 const L=require('./menu_lib');
-const inLib="document.querySelector('main').classList.contains('library')&&document.querySelector('nav').contains(document.activeElement)&&document.activeElement.dataset.theme!=null";
+const inLib="document.querySelector('main').classList.contains('library')&&document.querySelector('nav:not(.away)').contains(document.activeElement)&&document.activeElement.dataset.theme!=null";
 const atHome="!document.querySelector('main').classList.contains('library')";
 (async()=>{const dirs=process.argv.slice(2);const res={};for(const d of dirs)res[d]={t:[],task:[],style:[],layout:[],back:[]};
  for(let round=0;round<+(process.env.ROUNDS||3);round++)for(const d of dirs){const {browser,page,cdp}=await L.open(d,{apps:50,rate:4});await cdp.send('Performance.enable');

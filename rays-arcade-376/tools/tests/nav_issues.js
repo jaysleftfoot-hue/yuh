@@ -23,7 +23,7 @@ async function open(b,{glass=true,delay=20,apps=baseApps,store={}}={}){
   },[glass,delay,apps,store]);
   await p.goto('file://'+dir+'/index.html');await p.waitForTimeout(1500);return {p,errors};
 }
-const st=p=>p.evaluate(()=>{const a=document.activeElement,n=document.querySelector('nav');return {id:a?.dataset?.id||a?.id||a?.tagName,idx:[...n.children].indexOf(a),
+const st=p=>p.evaluate(()=>{const a=document.activeElement,n=document.querySelector('nav:not(.away)');return {id:a?.dataset?.id||a?.id||a?.tagName,idx:[...n.children].indexOf(a),
   inputs:document.querySelector('main').classList.contains('inputs'),library:document.querySelector('main').classList.contains('library'),
   tiles:n.children.length,first:n.children[0]?.dataset.id,launches:[...__launches],msg:document.querySelector('#message').hidden?'':document.querySelector('#message').textContent}});
 (async()=>{const b=await chromium.launch();
@@ -80,7 +80,7 @@ const st=p=>p.evaluate(()=>{const a=document.activeElement,n=document.querySelec
   await p.evaluate(()=>dock[2].focus());await L.press(p,'Enter');await p.waitForTimeout(300);let s=await st(p);
   ok(s.launches.at(-1)==='paramount.regional',`${mode}: Paramount+ skips the invisible entry and opens the visible regional one (${s.launches.at(-1)})`);
   await p.evaluate(()=>dock[5].focus());await L.press(p,'Enter');await p.waitForTimeout(400);
-  const shown=await p.evaluate(()=>[...document.querySelectorAll('nav button')].map(b=>b.dataset.id));
+  const shown=await p.evaluate(()=>[...document.querySelectorAll('nav:not(.away) button')].map(b=>b.dataset.id));
   ok(shown.includes('paramount.regional')&&!shown.includes('paramount.hidden'),`${mode}: My Apps shows the same Paramount+ entry`);
   await p.close();
   for(const [variant,list] of [['hidden',[{id:'pp.h',title:'Paramount+',hidden:true}]],['unlaunchable',[{id:'pp.u',title:'Paramount+',launchable:false}]],['invisible only',[{id:'pp.i',title:'Paramount+',visible:false}]],['missing',[]]]){

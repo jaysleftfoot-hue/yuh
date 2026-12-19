@@ -22,7 +22,7 @@ const screens=dock.map(item=>item.querySelector('.frontScreen'));
 let screenShift='', frontIndex=-1, frontTimer, lastFrontMove=-1e9;
 // One decode request per screen. A newer request for the same slot (a shift flip, the still,
 // or a return to the same cabinet) supersedes the old one, which is released and never applied.
-const loads=[];
+const loads=[], decodedLoops=new Map();
 function setScreen(index,animated) {
   const screen=screens[index];
   const path='front-'+screenShift+index+(animated?'.gif':'.png');
@@ -34,6 +34,11 @@ function setScreen(index,animated) {
     screen.style.backgroundImage='url('+path+')';
     return;
   }
+  // A loop decoded once is reused: focusing the same cabinet again is a style write, not a new decode.
+  if (decodedLoops.has(path)) {
+    if (focusedFront()===index) screen.style.backgroundImage='url('+path+')';
+    return;
+  }
   // Decode only the selected cabinet. Keep its still until decoding succeeds.
   const loop=new Image();
   loads[index]=loop;
@@ -41,6 +46,7 @@ function setScreen(index,animated) {
   loop.decode().then(()=>{
     if (loads[index]!==loop) return;
     loads[index]=null;
+    decodedLoops.set(path,loop);
     if (screen.dataset.file===path && focusedFront()===index) screen.style.backgroundImage='url('+path+')';
   },()=>{
     if (loads[index]!==loop) return;
@@ -83,8 +89,8 @@ function queueFrontRow() {
   frontQueued=true;
   queueMicrotask(()=>{ frontQueued=false; syncFrontRow(); });
 }
-nav.addEventListener('focusin',queueFrontRow);
-nav.addEventListener('focusout',queueFrontRow);
+dockRow.addEventListener('focusin',queueFrontRow);
+dockRow.addEventListener('focusout',queueFrontRow);
 const roomObserver = new MutationObserver(syncFrontRow);
 roomObserver.observe(main, {attributes:true, attributeFilter:['class']});
 const panels=[...document.querySelectorAll('dialog')];
@@ -133,8 +139,10 @@ function toggleAttract() {
   // Turning previews back on queues the screen loops the idle warm-up skipped while they were off.
   scheduleWarm();
 }
-nav.addEventListener('focusin', scheduleAttract);
-nav.addEventListener('focusout', stopAttract);
+for (const row of rows) {
+  row.addEventListener('focusin', scheduleAttract);
+  row.addEventListener('focusout', stopAttract);
+}
 let wasInactive=covered||document.hidden;
 function checkVisibility() {
   const inactive=covered||document.hidden;

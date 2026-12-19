@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');const path=require('path');const L=require('./menu_lib');
 const dir=path.resolve(process.argv[2]);let fails=0;
 const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails++};
-const state=p=>p.evaluate(()=>{const n=document.querySelector('nav'),a=document.activeElement,r=a.getBoundingClientRect(),v=n.getBoundingClientRect();
+const state=p=>p.evaluate(()=>{const n=document.querySelector('nav:not(.away)'),a=document.activeElement,r=a.getBoundingClientRect(),v=n.getBoundingClientRect();
   return {id:a.dataset.id,theme:a.dataset.theme,idx:[...n.children].indexOf(a),count:n.children.length,library:document.querySelector('main').classList.contains('library'),
    visible:r.left>=v.left-1&&r.right<=v.right+1,launched:window.__launched||null}});
 async function page(b,{apps=50,wrap='Off',room='classic',glass=false,last='app.49'}={}){
@@ -34,14 +34,14 @@ const openApps=async p=>{for(let i=0;i<5;i++){await L.press(p,'ArrowRight');awai
   let allVisible=true,steps=0;for(let i=0;i<49;i++){await L.press(p,'ArrowLeft');await p.waitForTimeout(25);const t=await state(p);steps+=t.idx===48-i;allVisible&&=t.visible}
   ok(steps===49&&allVisible,`${room}: 49 Left presses moved 49 steps, every focus fully visible (${steps}, ${allVisible})`);
   // Long names fit their screens.
-  const overflow=await p.evaluate(()=>[...document.querySelectorAll('nav .wordmark')].filter(m=>{const r=m.getBoundingClientRect(),c=m.parentElement.getBoundingClientRect();return r.width>c.width+1||r.height>c.height+1}).length);
+  const overflow=await p.evaluate(()=>[...document.querySelectorAll('nav:not(.away) .wordmark')].filter(m=>{const r=m.getBoundingClientRect(),c=m.parentElement.getBoundingClientRect();return r.width>c.width+1||r.height>c.height+1}).length);
   ok(overflow===0,`${room}: every title fits its cabinet screen (${overflow} overflow)`);
   // Theme cycle.
   const before=(await state(p)).theme;await L.press(p,'ArrowUp');await p.waitForTimeout(150);s=await state(p);
   const saved=await p.evaluate(id=>localStorage.getItem('cabinet:'+id),s.id);
   ok(s.theme!==before&&saved===s.theme&&s.visible,`${room}: Up cycles the cabinet theme ${before}->${s.theme}, saved ${saved}, still visible`);
   // Pointer.
-  const target=await p.evaluate(()=>{const n=document.querySelector('nav').children[3].getBoundingClientRect();return [n.left+n.width/2,n.top+n.height/2]});
+  const target=await p.evaluate(()=>{const n=document.querySelector('nav:not(.away)').children[3].getBoundingClientRect();return [n.left+n.width/2,n.top+n.height/2]});
   await p.mouse.move(target[0]-5,target[1]);await p.mouse.move(target[0],target[1]);await p.waitForTimeout(120);s=await state(p);
   ok(s.idx===3,`${room}: pointer hover focuses the cabinet under it (${s.idx})`);
   await p.mouse.click(target[0],target[1]);await p.waitForTimeout(200);s=await state(p);ok(s.launched===order[3],`${room}: pointer click launches it (${s.launched})`);
@@ -59,7 +59,7 @@ const openApps=async p=>{for(let i=0;i<5;i++){await L.press(p,'ArrowRight');awai
   for(let i=0;i<4;i++){await p.waitForTimeout(60);await p.keyboard.down('ArrowRight')}await p.keyboard.up('ArrowRight');await p.waitForTimeout(600);
   s=await state(p);ok(!s.library,`${room}: a catalogue change mid-navigation returns home (${s.library})`);
   await p.waitForTimeout(2500);await p.evaluate(()=>dock[5].focus());await L.press(p,'Enter');await p.waitForTimeout(700);
-  s=await state(p);const ids=await p.evaluate(()=>[...document.querySelector('nav').children].map(b=>b.dataset.id));
+  s=await state(p);const ids=await p.evaluate(()=>[...document.querySelector('nav:not(.away)').children].map(b=>b.dataset.id));
   ok(s.library&&ids.includes('app.new')&&!ids.includes('app.12')&&s.visible,`${room}: reopened My Apps has the new list (${ids.length} apps, focus ${s.id}, visible ${s.visible})`);
   ok(errors.length===0,`${room}: no page errors after catalogue change ${errors.join(' ')}`);await p.close();
  }

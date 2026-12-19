@@ -28,5 +28,6 @@ const names={UpdateLayoutTree:'style',Layout:'layout',PrePaint:'prepaint',Paint:
  await scen('back home + reopen x3',async()=>{for(let i=0;i<3;i++){await L.press(page,'Escape');await page.waitForTimeout(400);await L.press(page,'Enter');await page.waitForTimeout(400)}},6);
  await L.press(page,'Escape');await page.waitForTimeout(400);
  await scen('settings open/close x3',async()=>{for(let i=0;i<3;i++){await L.press(page,'ArrowUp');await page.waitForTimeout(400);await L.press(page,'Escape');await page.waitForTimeout(400)}},6);
+ await scen('hdmi open/close x3',async()=>{for(let i=0;i<3;i++){await L.press(page,'ArrowDown');await page.waitForTimeout(500);await L.press(page,'ArrowUp');await page.waitForTimeout(400)}},6);
  await browser.close();
 })();
