@@ -83,7 +83,9 @@ for (const panel of panels) {
 
 function stopAttract() {
   clearTimeout(reelTimer);
-  playing?.remove();
+  // A reel still loading is cancelled, so a passed-over cabinet costs no decode.
+  if (playing?.isConnected) playing.remove();
+  else playing?.removeAttribute('src');
   playing = null;
 }
 function scheduleAttract() {

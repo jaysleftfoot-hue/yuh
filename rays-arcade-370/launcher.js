@@ -8,7 +8,34 @@ let timeout, busy = false, selected = dock[0], library;
 // The home row always fits the screen, so focusing one of its cabinets never needs
 // the browser's scroll-into-view check (a forced layout on every remote press).
 const still = {preventScroll:true};
-const focusHome = item => item.focus(dock.includes(item) ? still : undefined);
+// My Apps scrolls by the smallest step that shows the whole focused cabinet and its margin.
+// focus() alone leaves a half-visible cabinet where it is, then jumps a whole screen.
+// Cabinet bounds are read once per list or theme change, so a press reads no layout.
+let shelf = null;
+function forgetShelf() { shelf = null; }
+function reveal(item, center) {
+  if (!main.classList.contains('library') || main.classList.contains('inputs')) return;
+  if (shelf && shelf.items[shelf.index(item)] !== item) shelf = null;
+  if (!shelf) {
+    const items = Array.from(nav.children);
+    shelf = {items, index:b => items.indexOf(b), bounds:items.map(b => [b.offsetLeft, b.offsetLeft + b.offsetWidth]),
+      width:nav.clientWidth, margin:window.innerWidth * .035};
+  }
+  const index = shelf.index(item);
+  if (index < 0) return;
+  const [left, right] = shelf.bounds[index];
+  const view = nav.scrollLeft;
+  let target = view;
+  if (center && (left - shelf.margin < view || right + shelf.margin > view + shelf.width)) target = (left + right - shelf.width) / 2;
+  else if (left - shelf.margin < view) target = left - shelf.margin;
+  else if (right + shelf.margin > view + shelf.width) target = right + shelf.margin - shelf.width;
+  if (target !== view) nav.scrollLeft = target;
+}
+window.addEventListener('resize', forgetShelf);
+const focusHome = item => {
+  reveal(item);
+  item.focus(dock.includes(item) || main.classList.contains('library') && !main.classList.contains('inputs') ? still : undefined);
+};
 
 // Let the native dialog focus the intended control in its first layout pass.
 function showDialog(panel, target) {
@@ -100,6 +127,7 @@ function cabinet(app) {
 // Pixel boundaries in the 2172px-wide second sheet.
 const edges = [0,349,665,970,1282,1591,1892,2172];
 function paintCabinet(item, index) {
+  forgetShelf();
   housing(item,index);
   measuredTitles.delete(item);
   const [, shade, ink] = themes[index];
@@ -126,9 +154,23 @@ function paintCabinet(item, index) {
 // Measure all titles together after local fonts load, then write scales in one pass.
 let waitingFonts=false, resizeFrame=0;
 const measuredTitles = new WeakMap();
+// Title scales by cabinet theme, title and screen width, measured once the fonts are in. A list
+// rebuilt after an app returns, a catalogue refresh or a theme cycled back reuses them with no layout.
+const titleScales = new Map();
+const titleKey = (item, width) => item.dataset.theme + '|' + width + '|' + item.querySelector('.wordmark').textContent;
 function fitTitles(items) {
   const width = window.innerWidth;
-  const pending = items.filter(item => measuredTitles.get(item) !== width);
+  const fontsLoaded = document.fonts.status === 'loaded';
+  const pending = items.filter(item => {
+    if (measuredTitles.get(item) === width) return false;
+    const known = fontsLoaded && titleScales.get(titleKey(item, width));
+    if (known == null || known === false) return true;
+    const mark = item.querySelector('.wordmark');
+    if (mark.style.getPropertyValue('--fit') !== known) mark.style.setProperty('--fit', known);
+    measuredTitles.set(item, width);
+    return false;
+  });
+  if (!pending.length) return;
   const marks = pending.map(item => item.querySelector('.wordmark'));
   const scales = marks.map(mark => {
     const crt = mark.parentElement;
@@ -137,7 +179,10 @@ function fitTitles(items) {
   const fontsReady = document.fonts.status === 'loaded';
   marks.forEach((mark,i) => {
     if (mark.style.getPropertyValue('--fit') !== String(scales[i])) mark.style.setProperty('--fit',scales[i]);
-    if (fontsReady) measuredTitles.set(pending[i], width);
+    if (fontsReady) {
+      measuredTitles.set(pending[i], width);
+      titleScales.set(titleKey(pending[i], width), String(scales[i]));
+    }
   });
   if (!waitingFonts && document.fonts.status === 'loading') {
     waitingFonts=true;
@@ -158,10 +203,11 @@ const cycle = document.querySelector('#cycle');
 let activeCabinet;
 cycle.onclick = () => {
   if (!nav.contains(activeCabinet)) return;
-  activeCabinet.focus();
+  activeCabinet.focus(still);
   const index = (Number(activeCabinet.dataset.theme) + 1) % themes.length;
   paintCabinet(activeCabinet, index);
   fitTitles([activeCabinet]);
+  reveal(activeCabinet);
   scheduleAttract();
   savePreference('cabinet:' + activeCabinet.dataset.id, index);
 };
@@ -170,9 +216,12 @@ function showLibrary() {
   main.querySelector('h1').textContent = 'MY APPS';
   nav.setAttribute('aria-label','My Apps');
   nav.replaceChildren(...library);
+  forgetShelf();
   const last = tvValue('remember') === 'On' && preference('lastApp');
-  (library.find(button => button.dataset.id === last) || library[0]).focus();
+  const first = library.find(button => button.dataset.id === last) || library[0];
+  first.focus(still);
   fitTitles(library);
+  reveal(first, true);
 }
 function restore() {
   flushPreferences();
@@ -206,8 +255,8 @@ function glassCall(method, ...args) {
 }
 // Share one catalogue request between quick successive launches, the HDMI screen
 // and My Apps. Any change notice, relaunch, return to the launcher or failure drops it.
-let catalogueCache = null, catalogueTime = 0;
-function forgetCatalogue() { catalogueCache = null; }
+let catalogueCache = null, catalogueTime = 0, libraryRetryAt = 0;
+function forgetCatalogue() { catalogueCache = null; libraryRetryAt = 0; }
 function catalogue() {
   if (catalogueCache && performance.now() - catalogueTime < 15000) return catalogueCache;
   catalogueTime = performance.now();
@@ -516,13 +565,17 @@ function buildLibrary(apps) {
   if (sort !== 'Default' || !glass) visible.sort((a,b) => a.title.localeCompare(b.title) * (sort === 'Z–A' ? -1 : 1));
   return visible.length ? visible.map(cabinet) : null;
 }
-// Warm My Apps while the TV is idle on the home screen: the app list, its cabinets,
-// and the cabinet fonts and art. A cold first open otherwise waits for the system
-// service, then lays the row out twice as fourteen fonts and screens arrive.
+// Prepare menus while the TV is idle: the app list and its cabinets, then fonts and art, one item at a time.
+// Each item waits until the remote has been quiet for warmIdleMs and the browser reports an idle
+// period, and the check repeats before every item, so preparation never sits in front of a key press.
+// The focused cabinet's screen loop goes first. A cold first open otherwise waits for the system
+// service, then lays the row out twice as fonts and screens arrive.
 const cabinetFonts = ['Scratch','Street','Block','Race','Deco','Nord','Boost','Orbit','Eclipse','Battle','Ops','Hardline'];
+const menuFonts = ['Orbitron','Rajdhani','Creepster','Nosifer','Pixel','Score'];
 const warmArt = [];
+const warmed = new Set();
 const warmIdleMs = 700;
-let warmTimer = 0;
+let warmTimer = 0, warming = false;
 let lastMenuInput = -Infinity;
 function noteMenuInput() {
   lastMenuInput = performance.now();
@@ -530,35 +583,75 @@ function noteMenuInput() {
 function scheduleWarm(delay = 1500) {
   clearTimeout(warmTimer);
   warmTimer = setTimeout(() => {
-    if (window.requestIdleCallback) requestIdleCallback(warm);
+    if (window.requestIdleCallback) requestIdleCallback(warm, {timeout:2000});
     else warm();
   }, delay);
 }
+function decodeArt(file) {
+  const image = new Image();
+  image.src = file;
+  warmArt.push(image);
+  return image.decode();
+}
+function wantsLibrary() {
+  return !library && performance.now() >= libraryRetryAt && !busy && !main.classList.contains('library') && !panels.some(panel=>panel.open) &&
+    (glass || window.PalmServiceBridge);
+}
+function nextWarmJob() {
+  const shift = main.classList.contains('night') ? 'n' : 'd', other = shift === 'n' ? 'd' : 'n';
+  const focus = dock.indexOf(selected);
+  const art = [];
+  if (focus >= 0) art.push('front-' + shift + focus + '.gif');
+  art.push('#library');
+  for (const family of cabinetFonts) art.push('font:' + family);
+  art.push('room.webp', 'second.webp', 'party-room.webp', ...themes.slice(0, signalTheme).map((_, i) => 'crt' + i + '.svg'),
+    'mlb.webp', 'signal.webp');
+  for (const family of menuFonts) art.push('font:' + family);
+  art.push(shift === 'n' ? 'blackout.webp' : 'diamond.webp', shift === 'n' ? 'feeds.webp' : '#portraits');
+  for (let i = 0; i < 8; i++) art.push('front-' + shift + i + '.gif');
+  art.push('postcards.webp', shift === 'n' ? 'room.webp' : 'night.webp');
+  for (let i = 0; i < 8; i++) art.push('front-' + other + i + '.png');
+  art.push(shift === 'n' ? 'diamond.webp' : 'blackout.webp', shift === 'n' ? '#portraits' : 'feeds.webp');
+  for (const key of art) {
+    if (key === '#library') { if (wantsLibrary() && !warmed.has('#library-busy')) return key; continue; }
+    if (!warmed.has(key)) return key;
+  }
+  return null;
+}
+function runWarmJob(key) {
+  if (key === '#library') {
+    warmed.add('#library-busy');
+    const job = catalogue();
+    // An empty or failed list is not asked for again until it expires or the TV reports a change.
+    const later = () => { libraryRetryAt = performance.now() + 15000; };
+    return job.then(apps => {
+      if (job !== catalogueCache) return;
+      if (!covered && !document.hidden && wantsLibrary()) library = buildLibrary(apps);
+      if (!library) later();
+    }, later).finally(() => warmed.delete('#library-busy'));
+  }
+  warmed.add(key);
+  if (key === '#portraits') {
+    for (let slot = 0; slot < 4; slot++) if (!sprites.has(slot)) sprites.set(slot, playerPortrait(slot + 1));
+    return Promise.resolve();
+  }
+  if (key.startsWith('font:')) return document.fonts.load('1em ' + key.slice(5));
+  return decodeArt(key);
+}
 function warm() {
-  if (document.hidden || covered || busy || panels.some(panel=>panel.open) || library || main.classList.contains('library')) return;
-  if (!glass && !window.PalmServiceBridge) return;
+  if (warming || document.hidden || covered) return;
   const remaining = warmIdleMs - (performance.now() - lastMenuInput);
-  if (remaining > 0) {
-    scheduleWarm(remaining);
+  if (remaining > 0 || navigator.scheduling?.isInputPending?.()) {
+    scheduleWarm(Math.max(remaining, 50));
     return;
   }
-  if (!warmArt.length) {
-    for (const family of cabinetFonts) document.fonts.load('1em ' + family).catch(() => {});
-    // Decode the big walls ahead of time too: My Apps and the other shift then paint without a decode stall.
-    const fronts = [0,1,2,3,4,5,6,7].flatMap(i => ['front-d' + i + '.png', 'front-n' + i + '.png']);
-    for (const file of ['room.webp', 'night.webp', 'second.webp', ...fronts,
-      ...themes.slice(0, signalTheme).map((_, i) => 'crt' + i + '.svg')]) {
-      const image = new Image();
-      image.src = file;
-      image.decode().catch(() => {});
-      warmArt.push(image);
-    }
-  }
-  const job = catalogue();
-  job.then(apps => {
-    if (job !== catalogueCache || covered || document.hidden) return;
-    if (!library && !busy && !main.classList.contains('library')) library = buildLibrary(apps);
-  }, () => {});
+  const key = nextWarmJob();
+  if (!key) return;
+  warming = true;
+  runWarmJob(key).catch(() => {}).finally(() => {
+    warming = false;
+    scheduleWarm(0);
+  });
 }
 async function activate(button) {
   if (busy) return;
