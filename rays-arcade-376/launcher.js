@@ -272,6 +272,13 @@ async function fetchCatalogue() {
   return [...apps, ...inputs.filter(Boolean).map(input => ({...input, kind:'input'}))]
     .filter(item => typeof item?.id === 'string' && item.id && !item.hidden && item.id !== homeId);
 }
+// One rule for every regular app, shared by the shortcuts and My Apps: a shortcut opens only an app
+// that My Apps would also show. HDMI, tuner, Rays NXE and IPTV keep their own routing below.
+const ownId = 'com.rays.arcade.home';
+function eligibleApp(app) {
+  return !!app && app.kind !== 'input' && typeof app.id === 'string' && !!app.id && typeof app.title === 'string' && !!app.title.trim() &&
+    !app.hidden && app.visible !== false && app.launchable !== false && app.id !== ownId && app.id !== homeId;
+}
 async function launch(button) {
   const current = revision;
   const id = button.dataset.id;
@@ -279,8 +286,7 @@ async function launch(button) {
   if (id === 'paramount-plus') {
     const apps = await catalogue();
     if (current !== revision) return;
-    const target = apps.find(app => app.kind !== 'input' && app.launchable !== false &&
-      /^paramount\s*(?:\+|plus)?$/i.test(String(app.title || '').trim()));
+    const target = apps.find(app => eligibleApp(app) && /^paramount\s*(?:\+|plus)?$/i.test(app.title.trim()));
     if (!target) {
       forgetCatalogue();
       return notice('Paramount+ unavailable • Check that the app is installed and visible');
@@ -306,7 +312,7 @@ async function launch(button) {
     target = devices.find(item => item.id === id) || devices[0];
     if (!target) return notice('HDMI 2 unavailable • Check Glasshouse Inputs');
   } else {
-    const candidates = items.filter(item => id === 'com.webos.app.livetv' ? item.tuner : item.kind !== 'input');
+    const candidates = items.filter(item => id === 'com.webos.app.livetv' ? item.tuner : eligibleApp(item));
     target = candidates.find(item => item.id === id) || (matches[id] && candidates.find(matches[id]));
     if (!target && id === iptvId) {
       return notice('In Glasshouse, open IPTV and enable the Glasshouse IPTV app. Check that its tile is visible.');
@@ -316,7 +322,7 @@ async function launch(button) {
   return glassCall('open', target.kind || 'app', target.id);
 }
 const switcher = document.querySelector('#switch');
-let revision = 0;
+let revision = 0, lastInput = null;
 function portNumber(input) {
   const match = String(input.port || '').match(/^(?:hdmi[ ._-]*)?(\d+)$/i)
     || (input.id + ' ' + input.title).match(/hdmi[ ._-]*(\d+)\b/i);
@@ -356,6 +362,10 @@ async function showInputs() {
   switcher.textContent = '▲ HOME';
   nav.setAttribute('aria-label','HDMI inputs');
   nav.replaceChildren();
+  // The focused cabinet just left the page. Give OK, Up and Back a target while the list loads:
+  // the Home control, which returns home.
+  switcher.focus(still);
+  lastInput = null;
   updateInputTheme();
   label.textContent = 'Loading inputs…';
   message.hidden = true;
@@ -392,7 +402,10 @@ async function showInputs() {
     updateInputTheme();
     label.textContent = ports.length ? '← →  SELECT   •   OK TO CONNECT' : 'No visible HDMI inputs • Press Up or OK to return';
     const port = Number(tvValue('port').slice(-1));
-    (nav.querySelector('[data-port="' + port + '"]') || nav.firstElementChild || switcher).focus();
+    // Move to the preferred input only if the remote has not gone somewhere else meanwhile.
+    const waiting = document.activeElement;
+    if (waiting === switcher || waiting === document.body || !waiting)
+      (nav.querySelector('[data-port="' + port + '"]') || nav.firstElementChild || switcher).focus();
   } catch {
     if (current !== revision) return;
     label.textContent = 'Inputs unavailable • Press Up or OK to return';
@@ -574,8 +587,7 @@ if (glass) {
 }
 const titleOrder = new Intl.Collator();
 function buildLibrary(apps) {
-  const visible = apps.filter(app => app.kind !== "input" && typeof app.title === "string" && app.title.trim() && app.visible !== false &&
-    app.launchable !== false && app.id !== 'com.rays.arcade.home');
+  const visible = apps.filter(eligibleApp);
   const sort = tvValue('sort');
   // One shared collator: the same order as localeCompare without rebuilding it for every comparison.
   if (sort !== 'Default' || !glass) visible.sort((a,b) => titleOrder.compare(a.title, b.title) * (sort === 'Z–A' ? -1 : 1));
@@ -708,6 +720,7 @@ nav.addEventListener('focusin', event => {
   }
   window.office?.focused(item);
   if (dock.includes(item)) selected = item;
+  else if (item.dataset.kind === 'input') lastInput = item;
   if (!main.classList.contains('inputs')) label.textContent = item.getAttribute('aria-label') || item.textContent;
   if (!message.hidden) message.hidden = true;
 });
@@ -787,6 +800,12 @@ document.onkeydown = event => {
   if ((code === 38 || code === 40) && !main.classList.contains('library')) return;
   const items = nav.children;
   const index = Array.prototype.indexOf.call(items,document.activeElement);
+  if (index < 0) {
+    // Focus is outside the row (Settings shortcut, Home control, or the pointer left it).
+    // The first arrow returns to the last selection in this row, else to the end it points from.
+    const last = main.classList.contains('inputs') ? lastInput : main.classList.contains('library') ? activeCabinet : selected;
+    return focusHome(last && last.parentNode === nav ? last : items[delta > 0 ? 0 : items.length - 1]);
+  }
   const next = index + delta;
   focusHome(items[tvValue('wrap') === 'On' ? (next+items.length)%items.length : Math.max(0,Math.min(items.length-1,next))]);
 };
