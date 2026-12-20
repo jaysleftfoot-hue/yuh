@@ -27,6 +27,11 @@ Placeholder screenshots:
 
 ## Art wanted
 ### 1. The camera list panel, both shifts (main request)
+- **Since 3.8.1 the panel is see-through until focused.**
+  - Idle: only the text shows, with a dark shadow, over the wall art.
+  - Focused (Up or the pointer): the panel appears.
+  - Design both states. An idle state could be a faint frame or just lettering; the focused state lights the monitor.
+  - Hook: `main #seen:not(:focus-within)` at the end of `office.css`.
 - **Night:**
   - a small CCTV monitor or security-desk log: dark glass, scanlines, a red REC lamp, the brass edge of the clock;
   - it should read as part of the Security Office, not a web panel.

@@ -95,3 +95,10 @@ body.asleep:after,body.asleep dialog[open]:after{content:'';position:fixed;inset
 #switches button{display:flex;justify-content:space-between;align-items:center;padding:0 .7vw;border-bottom:.08vw solid #56748d;font:600 1.78vw Score}
 #switches strong{color:var(--glow);font:600 1.6vw Score}
 #tvHelp{font:600 1.75vw/1.25 Score;margin:0;color:#c7dfef;min-height:4.5vw;padding:.55vw .9vw;background:#050f20}
+/* See-through until the remote or pointer is in the list (the pointer focuses the row it moves over).
+   The text shadow keeps it readable on the wall art. */
+main #seen:not(:focus-within){background:transparent;border-color:transparent;box-shadow:none}
+main #seen:not(:focus-within) small{border-color:transparent}
+#seen{text-shadow:0 .1vw .12vw #000,0 0 .3vw #000,0 0 .6vw #000,0 0 1.1vw #000c}
+main #seen:not(:focus-within) span{color:#fff4d7}
+main.night #seen:not(:focus-within) span{color:#cde4d7}
