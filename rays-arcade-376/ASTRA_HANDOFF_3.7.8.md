@@ -91,7 +91,7 @@ Each of these decodes to about 7.9 MiB: `hall-d.webp`, `hall-n.webp`, `diamond.w
   - Inactive rows are hidden with `nav.away{content-visibility:hidden;visibility:hidden}`, so they keep their style and layout.
   - Style a row only through its own class (`main nav.dock button…`, `nav.apps.apps button…`, `.inrow …`).
   - **Do not** add row rules that depend on `main.library`, `main.inputs` or `:not(.library)`. They would restyle hidden rows on every screen change and undo the 3.7.8 speed-up.
-  - Header controls (`#label`, `#switch`, `h1`, `#cycle`, `#settings`, `#lg`) may still use `.library` / `.inputs`.
+  - Header controls (`#label`, `#switch`, `h1`, `#cycle`, `#cams`, `#lg`, and since 3.8.0 the top-right `#corner` with `#settings`, `#clock` and `#seen`) may still use `.library` / `.inputs`. See `ASTRA_HANDOFF_3.8.0_CAMERAS.md`.
   - The doubled `.apps.apps` keeps the old specificity: the cascade resolves exactly as it did before the rows were split.
 - Keep the playable layout, dock order and IDs, the Art Deco clock, both shifts and all text legible at TV distance.
 - No website-style buttons, rounded cards or flat overlays (see the project's art direction).

@@ -298,11 +298,12 @@ async function launch(button) {
   // App IDs vary by region. Resolve Paramount+ from the installed TV apps.
   if (id === 'paramount-plus') {
     const apps = await catalogue();
-    if (current !== revision) return;
+    if (current !== revision) return false;
     const target = apps.find(app => eligibleApp(app) && /^paramount\s*(?:\+|plus)?$/i.test(app.title.trim()));
     if (!target) {
       forgetCatalogue();
-      return notice('Paramount+ unavailable • Check that the app is installed and visible');
+      notice('Paramount+ unavailable • Check that the app is installed and visible');
+      return false;
     }
     return glass ? glassCall('open',target.kind || 'app',target.id) : request('launch',{id:target.id});
   }
@@ -311,7 +312,7 @@ async function launch(button) {
   if (button.dataset.kind) return glassCall('open', button.dataset.kind, id);
   if (id === nxeId) return glassCall('open', 'app', nxeId);
   const items = await catalogue();
-  if (current !== revision) return;
+  if (current !== revision) return false;
   const matches = {
     'com.webos.app.livetv': item => item.tuner,
     'youtube.leanback': item => /^youtube$/i.test(item.title),
@@ -323,12 +324,13 @@ async function launch(button) {
   if (id === 'com.webos.app.hdmi2') {
     const devices = items.filter(item => item.kind === 'input' && !item.tuner && portNumber(item) === 2);
     target = devices.find(item => item.id === id) || devices[0];
-    if (!target) return notice('HDMI 2 unavailable • Check Glasshouse Inputs');
+    if (!target) { notice('HDMI 2 unavailable • Check Glasshouse Inputs'); return false; }
   } else {
     const candidates = items.filter(item => id === 'com.webos.app.livetv' ? item.tuner : eligibleApp(item));
     target = candidates.find(item => item.id === id) || (matches[id] && candidates.find(matches[id]));
     if (!target && id === iptvId) {
-      return notice('In Glasshouse, open IPTV and enable the Glasshouse IPTV app. Check that its tile is visible.');
+      notice('In Glasshouse, open IPTV and enable the Glasshouse IPTV app. Check that its tile is visible.');
+      return false;
     }
   }
   if (!target) throw new Error('Unavailable');
@@ -437,6 +439,92 @@ async function showInputs() {
   }
 }
 switcher.onclick = () => main.classList.contains('inputs') ? restore() : showInputs();
+
+// Last Seen on Camera: the last four things opened from the launcher, listed under the clock, newest on CAM 1.
+// Each sighting keeps the id, kind and name of the button that opened it, so a row reopens it
+// through the same routing (Paramount+ resolver, HDMI 2 port lookup, live inputs).
+const seenBox = document.querySelector('#seen'), upHint = document.querySelector('#cams');
+const recentKey = 'recent', recentMax = 4;
+let seenKey = null;
+function validSighting(entry) {
+  return !!entry && typeof entry.id === 'string' && !!entry.id && entry.id.length < 200 &&
+    typeof entry.title === 'string' && !!entry.title.trim() && Number.isFinite(entry.at) &&
+    (entry.kind === undefined || entry.kind === 'app' || entry.kind === 'input');
+}
+function sightings(value = preference(recentKey)) {
+  try {
+    const list = JSON.parse(value || '[]');
+    return Array.isArray(list) ? list.filter(validSighting).slice(0, recentMax) : [];
+  } catch { return []; }
+}
+function noteSighting(button) {
+  const id = button.dataset.id;
+  if (!id || id === 'library' || id === 'back' || id === homeId || id === ownId) return;
+  const title = String(button.dataset.title || button.getAttribute('aria-label') || button.textContent || '').trim().slice(0, 60);
+  if (!title) return;
+  const entry = {id, title, at:Date.now()};
+  if (button.dataset.kind === 'app' || button.dataset.kind === 'input') entry.kind = button.dataset.kind;
+  savePreference(recentKey, JSON.stringify([entry, ...sightings().filter(item => item.id !== id)].slice(0, recentMax)));
+  renderSeen();
+}
+function sightingTime(at) {
+  const when = new Date(at), now = new Date();
+  const twelve = tvValue('clock') !== '24 hour';
+  const h = when.getHours(), min = String(when.getMinutes()).padStart(2, '0');
+  const time = twelve ? (h % 12 || 12) + ':' + min + (h < 12 ? ' AM' : ' PM') : String(h).padStart(2, '0') + ':' + min;
+  if (when.toDateString() === now.toDateString()) return time;
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (when.toDateString() === yesterday.toDateString()) return 'YESTERDAY';
+  return ['SUN','MON','TUE','WED','THU','FRI','SAT'][when.getDay()] + ' ' + (when.getMonth() + 1) + '/' + when.getDate();
+}
+function seenRows() { return Array.from(seenBox.querySelectorAll('button')); }
+// Rebuilds the rows only when the list, the shift or one of the times changes.
+function renderSeen() {
+  const list = sightings().map(entry => ({...entry, seen:sightingTime(entry.at)}));
+  const night = main.classList.contains('night');
+  const key = night + JSON.stringify(list.map(({id, kind, title, seen}) => [id, kind, title, seen]));
+  if (key === seenKey) return;
+  seenKey = key;
+  const focused = seenBox.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+  const rows = list.map((entry, slot) => {
+    const row = document.createElement('button');
+    row.tabIndex = -1;
+    row.dataset.id = entry.id;
+    if (entry.kind) row.dataset.kind = entry.kind;
+    row.dataset.title = entry.title;
+    const cam = document.createElement('i');
+    cam.textContent = 'CAM ' + (slot + 1);
+    const name = document.createElement('b');
+    name.textContent = entry.title;
+    const seen = document.createElement('span');
+    seen.textContent = entry.seen;
+    row.append(cam, name, seen);
+    row.setAttribute('aria-label', 'Camera ' + (slot + 1) + ' • ' + entry.title + ' • last seen ' + entry.seen);
+    row.onclick = () => activate(row);
+    row.onpointermove = () => { if (document.activeElement !== row) row.focus(still); };
+    return row;
+  });
+  const heading = document.createElement('small');
+  heading.textContent = night ? 'LAST SEEN ON CAMERA' : 'CAMERA REPLAY';
+  seenBox.replaceChildren(heading, ...rows);
+  seenBox.hidden = !rows.length;
+  main.classList.toggle('seen', rows.length > 0);
+  upHint.textContent = rows.length ? '▲ CAMERAS' : '▲ SETTINGS';
+  if (focused) (rows.find(row => row.dataset.id === focused) || rows[0] || selected).focus(still);
+}
+seenBox.addEventListener('focusin', event => {
+  const row = event.target.closest('button');
+  if (row) label.textContent = row.dataset.title;
+  if (!message.hidden) message.hidden = true;
+});
+// Up from the cabinets: into the list when it has rows, else straight to Settings.
+function enterSeen() {
+  const rows = seenRows();
+  if (rows.length) rows[0].focus(still);
+  else settings.click();
+}
+upHint.onclick = () => enterSeen();
+document.addEventListener('DOMContentLoaded', renderSeen, {once:true});
 const gallery = document.querySelector('#gallery');
 const tour = document.querySelector('#tour');
 const nextPrint = document.querySelector('#nextPrint');
@@ -483,6 +571,7 @@ function applyRoom(room) {
   main.classList.toggle('night', room === 'night');
   window.office?.updateWall();
   if (main.classList.contains('inputs')) updateInputTheme();
+  if (seenKey !== null) renderSeen();
   for (const button of choices) {
     if (button.dataset.room) button.setAttribute('aria-pressed', String(room === button.dataset.room));
   }
@@ -549,12 +638,14 @@ function loadPreferences(error, values) {
     if (key === 'arcadeRoom' && ['classic','night'].includes(value)) applyRoom(value);
     else if (office.valid(key,value)) { /* validated TV preferences */ }
     else if (key === 'attract' && !['on','off'].includes(value)) continue;
+    else if (key === recentKey) { if (typeof value !== 'string' || !sightings(value).length) continue; }
     else if (key !== 'attract' && (!key.startsWith('cabinet:') || !Number.isInteger(Number(value)) || !themes[Number(value)])) continue;
     preferences.set(key,value);
     try { localStorage.setItem(key,value); } catch {}
   }
   office.sync(true);
   syncMotion();
+  renderSeen();
   // A late Glasshouse save can change the sort order of a list built in the background.
   if (previousSort !== tvValue('sort') && !main.classList.contains('library')) library = null;
   if (library?.length) {
@@ -750,9 +841,7 @@ async function activate(button) {
       library = buildLibrary(apps);
       if (!library) { forgetCatalogue(); return notice('No visible apps'); }
       showLibrary();
-    } else {
-      await launch(button);
-    }
+    } else if (await launch(button) !== false && current === revision) noteSighting(button);
   } catch {
     if (current!==revision) return;
     forgetCatalogue();
@@ -821,9 +910,25 @@ document.onkeydown = event => {
     } else if (code === 13 && event.repeat) event.preventDefault();
     return;
   }
-  if (code === 38 && !main.classList.contains('library')) {
+  // The camera list under the clock: Up and Down move through it, Up past the top opens Settings
+  // above the clock; Down past the bottom, Left, Right and Back return to the cabinet.
+  if (seenBox.contains(document.activeElement) && !main.classList.contains('library')) {
+    if ([37,38,39,40,27,461].includes(code)) {
+      event.preventDefault();
+      const rows = seenRows(), index = rows.indexOf(document.activeElement);
+      if (code === 38) { if (index > 0) rows[index - 1].focus(still); else if (!event.repeat) settings.click(); }
+      else if (code === 40 && index < rows.length - 1) rows[index + 1].focus(still);
+      else if (!event.repeat) selected.focus(still); // a held key stops at the edge rather than running on into the row
+      return;
+    }
+    if (code === 405 && !event.repeat) { event.preventDefault(); settings.click(); return; }
+    if (code === 13 && event.repeat) { event.preventDefault(); return; }
+    if (code !== 406) return;
+  }
+  // Home: Up enters the camera list (or opens Settings when it is empty), Yellow opens Settings.
+  if ((code === 38 || code === 405) && !main.classList.contains('library')) {
     event.preventDefault();
-    if (!event.repeat) settings.click();
+    if (!event.repeat) code === 38 ? enterSeen() : settings.click();
     return;
   }
   if (code === 461 || code === 27) {
@@ -866,7 +971,7 @@ document.onkeydown = event => {
 document.addEventListener('webOSRelaunch', () => { library = null; forgetCatalogue(); restore(); scheduleWarm(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) flushPreferences();
-  else forgetCatalogue();
+  else { forgetCatalogue(); renderSeen(); } // "9:42 PM" becomes "YESTERDAY" overnight
   if (!document.hidden && !main.classList.contains('library')) {
     library = null;
     scheduleWarm();

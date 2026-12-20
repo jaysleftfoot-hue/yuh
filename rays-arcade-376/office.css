@@ -18,7 +18,7 @@
 #gallery p{padding:0 1vw;min-height:8vw;font-size:1.76vw}
 #closeGallery{position:absolute;right:1.3vw;top:1vw}
 #clock{
- position:absolute;top:1.55vw;right:2.2vw;pointer-events:none;
+ pointer-events:none;
  padding:.47vw .84vw .42vw;color:#ffe19a;background:#051326f5;
  font:400 1.95vw/1 Deco,Orbit,sans-serif;letter-spacing:.045em;
  border-block:.09vw solid #d7a95a;text-shadow:0 .09vw #71431f
@@ -34,6 +34,35 @@ main.large #clock{font-size:2.23vw}
 }
 #clock::after{transform:scaleX(-1);margin:0 0 .18vw .61vw}
 .library #clock{display:none}
+
+/* Top-right corner: the Settings sign above the clock, the Last Seen on Camera list beneath it.
+   Placeholder styling until Astra's art (ASTRA_HANDOFF_3.8.0_CAMERAS.md). The list covers the east painting,
+   so the painting steps aside while there is history; the gallery still opens from Blue and Settings. */
+#corner{position:absolute;top:.45vw;right:2.2vw;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:.3vw}
+.library #corner,main.seen #east{display:none}
+#settings{display:flex;align-items:center;height:2.2vw;color:#98ddff;font:700 1.32vw/1 Orbit,Score,sans-serif;letter-spacing:.075em;text-shadow:0 .15vw .1vw black}
+#settings::before{content:'';width:.8vw;height:.8vw;margin-right:.6vw;border-radius:50%;background:#ffd23a;box-shadow:0 .1vw #7a4f05,0 0 .45vw #ffd23a88}
+#settings:hover,#settings:focus{color:#ffdc68}
+main.large #settings{font-size:1.54vw;letter-spacing:.04em}
+#seen{display:flex;flex-direction:column;min-width:19vw;max-width:26vw;padding:.35vw .5vw .45vw;background:#051326f2;
+ border-block:.09vw solid #d7a95a;box-shadow:0 .3vw .8vw #000a}
+#seen[hidden]{display:none}
+#seen small{padding:.15vw .35vw .35vw;font:700 .82vw/1 Orbit,Score,sans-serif;letter-spacing:.16em;color:#ffe19a;border-bottom:.07vw solid #d7a95a77}
+#seen small::before{content:'\25B6  ';color:#76e4ff}
+#seen button{display:flex;align-items:baseline;gap:.7vw;padding:.42vw .35vw;color:#fff4d7;text-align:left;font:600 1.22vw/1.1 Score,sans-serif;border-left:.22vw solid transparent}
+#seen i{flex:none;width:3.6vw;font:700 .78vw/1 Orbit,Score,sans-serif;font-style:normal;letter-spacing:.08em;color:#98ddff}
+#seen b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+#seen span{flex:none;font:600 .95vw/1 Score,sans-serif;color:#c9b98f}
+#seen button:focus{color:#ffdc68;background:linear-gradient(90deg,#ffd23a33,transparent);border-left-color:var(--ring,#ffdf71);outline:0}
+#seen button:hover{color:#ffdc68}
+main.large #seen button{font-size:1.45vw}
+main.night #seen{background:#0b0d0cf2;border-color:#c4854e;box-shadow:0 .3vw .8vw #000c,inset 0 0 1.6vw #6f9a7c22}
+main.night #seen small{color:#cde4d7;font:400 1.02vw/1 Hardline,Score,sans-serif;letter-spacing:.12em;border-color:#c4854e77}
+main.night #seen small::before{content:'\25CF  ';color:#ff4346}
+main.night #seen button{font:400 1.12vw/1.15 monospace;color:#cde4d7}
+main.night #seen i{color:#ff6b6b;font:700 .82vw/1 monospace}
+main.night #seen span{color:#8fb39d;font:400 .95vw/1 monospace}
+main.night #seen button:focus{color:#b5ffb0;background:linear-gradient(90deg,#97ffaf26,transparent);border-left-color:#b5ffb0}
 main[data-outline="Bright white"]{--ring:#fff}
 main[data-outline="Cyan"]{--ring:#38ffff}
 main nav.dock button:focus:before{border-color:var(--ring,#ffdf71);box-shadow:0 0 .8vw var(--ring,#ff9920),inset 0 0 .5vw var(--ring,#ff9729)}

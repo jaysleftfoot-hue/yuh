@@ -171,12 +171,12 @@ main.night~#gallery h2{font:400 2.9vw/1.1 Creepster;letter-spacing:.025em}
 
 /* Arcade wayfinding. Use the same local Deco, Orbit and Hardline faces
    as the cabinets, with extra spacing for distant viewing. */
-main:not(.library) :is(#switch,#settings,#lg),main.inputs #switch,
+main:not(.library) :is(#switch,#cams,#lg),main.inputs #switch,
 main.inputs #label,main.library:not(.inputs) #cycle{
  font:700 1.32vw/1 Orbit,Score,sans-serif;letter-spacing:.075em;
  display:flex;align-items:center;padding-top:.2vw
 }
-main:not(.library) #settings{left:20%}
+main:not(.library) #cams{left:20%}
 main:not(.library) #lg{font:400 1.62vw/1 Hardline,Score,sans-serif;letter-spacing:.105em;padding-top:0}
 main:not(.library) #label{
  left:30%;right:30%;font:400 1.93vw/1 Deco,Orbit,sans-serif;letter-spacing:.045em;
@@ -190,7 +190,7 @@ main:not(.library) #label:not(:empty)::after{
  linear-gradient(currentColor,currentColor) left bottom/66% 15% no-repeat
 }
 main:not(.library) #label::before{transform:scaleX(-1)}
-main.large:not(.library) :is(#switch,#settings){font-size:1.54vw;letter-spacing:.04em}
+main.large:not(.library) :is(#switch,#cams){font-size:1.54vw;letter-spacing:.04em}
 main.large:not(.library) #lg{font-size:1.95vw}
 main.large:not(.library) #label{font-size:2.22vw;letter-spacing:.02em}
 main.library:not(.inputs) #label{font:700 1.72vw/1.05 Orbit,Score,sans-serif;letter-spacing:.05em}

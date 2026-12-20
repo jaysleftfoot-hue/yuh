@@ -49,7 +49,9 @@ const goDock=async(p,i)=>{await p.evaluate(i=>dock[i].focus(),i);await p.waitFor
   await p.keyboard.down('Escape');for(let i=0;i<4;i++){await p.waitForTimeout(60);await p.keyboard.down('Escape')}await p.keyboard.up('Escape');await p.waitForTimeout(300);
   s=await st(p);ok(!s.library&&!s.launches.includes('com.webos.app.home'),`${room}: held Back leaves My Apps once and does not exit to LG Home`);
   // Gallery.
-  await L.press(p,'ArrowUp');await p.waitForTimeout(400);s=await st(p);ok(s.settings,`${room}: Up opens Settings`);
+  // Apps were opened above, so Up first enters the Last Seen list under the clock; Up past its top opens Settings.
+  await L.press(p,'ArrowUp');const inList=await p.evaluate(()=>document.querySelector('#seen').contains(document.activeElement));
+  for(let i=0;i<4&&inList;i++)await L.press(p,'ArrowUp');await p.waitForTimeout(400);s=await st(p);ok(inList&&s.settings,`${room}: Up enters the camera list, then opens Settings`);
   await L.press(p,'Escape');await p.waitForTimeout(300);
   await p.evaluate(()=>showPost(0));await p.waitForTimeout(300);const t1=(await st(p)).title;await L.press(p,'ArrowRight');await p.waitForTimeout(150);const t2=(await st(p)).title;
   await L.press(p,'Escape');await p.waitForTimeout(300);s=await st(p);ok(t1&&t2&&t1!==t2&&!s.gallery,`${room}: St. Pete gallery opens, pages (${t1} -> ${t2}) and closes`);
@@ -58,7 +60,7 @@ const goDock=async(p,i)=>{await p.evaluate(i=>dock[i].focus(),i);await p.waitFor
   await p.mouse.move(box[0]-4,box[1]);await p.mouse.move(box[0],box[1]);await p.waitForTimeout(100);s=await st(p);ok(s.id==='netflix',`${room}: pointer hover focuses Netflix (${s.id})`);
   await p.mouse.click(box[0],box[1]);await p.waitForTimeout(200);s=await st(p);ok(s.launches.at(-1)==='netflix',`${room}: pointer click launches Netflix`);
   // Shift switch persists.
-  await L.press(p,'ArrowUp');await p.waitForTimeout(400);
+  await p.evaluate(()=>document.querySelector('#settings').click());await p.waitForTimeout(400);
   const target=room==='night'?'classic':'night';await p.evaluate(t=>document.querySelector(`[data-room="${t}"]`).focus(),target);await L.press(p,'Enter');await p.waitForTimeout(300);
   await p.reload();await p.waitForTimeout(1200);s=await st(p);ok(s.night===(target==='night'),`${room}: switching to ${target} persists across a reload`);
   ok(!errors.length,`${room}: no page errors ${errors.join(' ')}`);await p.close();

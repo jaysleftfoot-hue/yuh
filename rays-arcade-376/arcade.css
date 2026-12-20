@@ -137,9 +137,9 @@ main .dock button:focus .frontScreen{filter:brightness(1.13)}
 nav.apps.apps button[data-theme="3"]{background:url(mlb.webp) center/100% 100%}
 [data-theme="3"] .cab-name{inset:19% 7% 49%;background:linear-gradient(transparent,#00275c66,transparent);box-shadow:none}
 [data-theme="3"] .wordmark{-webkit-text-stroke:.06vw #00275c;text-shadow:.1vw .13vw #00275c,.17vw .21vw #ffd44c}
-#settings{position:absolute;bottom:2.3%;height:5%;left:21%;color:#98ddff;text-shadow:0 .15vw .1vw black}
-.library #settings{display:none}
-#settings:hover{color:#ffdc68}
+#cams{position:absolute;bottom:2.3%;height:5%;left:21%;color:#98ddff;text-shadow:0 .15vw .1vw black}
+.library #cams{display:none}
+#cams:hover{color:#ffdc68}
 #options{width:38vw;background:#08162b;color:#fff7df;border:.22vw solid #88caec;padding:2vw 2.2vw;box-shadow:0 0 0 .4vw #061129,0 1vw 4vw black}
 #options::backdrop{background:#020510bc}
 #options header{display:flex;justify-content:space-between;align-items:center;padding-bottom:1.4vw;border-bottom:.19vw solid #406884}

@@ -46,7 +46,7 @@ const office = (() => {
     savePreference('tv:'+key,values[(n+dir+values.length)%values.length]);
     if (key==='sort') {library=null;scheduleWarm();}
     rows[i].lastChild.textContent=values[(n+dir+values.length)%values.length];
-    if (key==='clock') tick();
+    if (key==='clock') {tick();renderSeen();}
     if (key==='dim') armDimmer();
     if (key==='focus') main.dataset.outline=tvValue(key);
     if (key==='large') main.classList.toggle('large',tvValue(key)==='Large');
@@ -130,8 +130,9 @@ const office = (() => {
   for (const name of ['keydown','pointerdown','pointermove','click']) document.addEventListener(name,interact,true);
   document.addEventListener('visibilitychange',visibility);
   function confirm(button) {
-    if (!dock.includes(button) && !button.dataset.kind && !main.classList.contains('inputs')) return true;
-    if (tvValue('confirm')!=='On' || !(button===dock[1] || main.classList.contains('inputs'))) return true;
+    // Inputs only: the HDMI 2 cabinet, HDMI tiles and camera tiles that reopen an input.
+    const input=button===dock[1] || button.dataset.kind==='input' || button.dataset.id==='com.webos.app.hdmi2';
+    if (tvValue('confirm')!=='On' || !input) return true;
     if (confirmItem===button && Date.now()<confirmUntil) {
       confirmItem=null;message.hidden=true;return true;
     }
