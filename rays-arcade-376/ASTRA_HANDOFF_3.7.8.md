@@ -18,7 +18,7 @@ Reproduce with `ROOM=classic node tools/tests/menu_profile.js <dir>` (and `ROOM=
 | Back to Home from My Apps, and reopening | 28 ms | 26 ms | Whole screen: hall art, stage, eight cabinets with rings |
 | Settings open / close | 16 ms | 15 ms | Backdrop art, dialog, rotated preview |
 | Settings: move between rows | 13–19 ms | 13–18 ms | Two rows and the rotated preview panel |
-| My Apps: held arrow | 15 ms | 14 ms | Cabinets scrolling into an 18,051 px wide strip |
+| My Apps: held arrow | 15 ms (7.5 ms in 3.7.9) | 14 ms (7.7 ms in 3.7.9) | Cabinets scrolling into an 18,051 px wide strip; since 3.7.9 each cabinet is its own GPU layer |
 | Home: one step | 6 ms | 6 ms | Old and new cabinet, ring, arrow, label |
 | Home idle, focused screen looping | 5.6 ms per second | | The GIF frame and what lies under it |
 
@@ -61,7 +61,8 @@ Fewer stacked transparent layers mean each pixel is drawn fewer times.
 - Remove `transform:rotate` from `.glass` once the images carry the tilt.
 - **Claude wires these in:** `console.js` `describe()` picks the preview image; switching it to the new files is a two-line code change.
 
-### 4. My Apps cabinets, 14–15 ms per held step
+### 4. My Apps cabinets, 14–15 ms per held step (7–8 ms since 3.7.9)
+- 3.7.9 gives each cabinet `will-change:opacity`, so the 73 % dimming is applied by the GPU. **Keep that line** in `nav.apps.apps button`.
 - Cabinet art `app-d*.webp` / `app-n*.webp` is about 340×650 px and drawn smaller. `second.webp` (2172×724) is a sprite sheet sized by `--sheet`.
 - **Suggested fix:** export cabinet art at its displayed size, and bake the cabinet shadows into it.
 
