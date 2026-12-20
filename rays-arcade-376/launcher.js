@@ -750,12 +750,14 @@ function nextWarmJob() {
   if (focus >= 0 && loops) art.push('front-' + shift + focus + '.gif');
   art.push('#library');
   for (const family of cabinetFonts) art.push('font:' + family);
+  // Every web font that finishes loading restyles the whole document, hidden rows included, which
+  // discards the rehearsal below. Load the (small) menu fonts first so the rehearsal survives.
+  for (const family of menuFonts) art.push('font:' + family);
   art.push('#rehearse');
   art.push('party-room.webp', ...themes.map((_, i) => 'app-' + (shift === 'n' && i < 7 && i !== 3 ? 'n' : 'd') + i + '.webp'));
   if (matchMedia('(aspect-ratio:16/9)').matches) {
     art.push('hall-' + shift + '.webp', ...dock.map((_,i) => 'ring-' + i + '.webp'));
   } else art.push('room.webp','night.webp','mlb.webp','signal.webp');
-  for (const family of menuFonts) art.push('font:' + family);
   art.push(shift === 'n' ? 'blackout.webp' : 'diamond.webp', shift === 'n' ? 'feeds.webp' : '#portraits');
   if (loops) for (let i = 0; i < 8; i++) art.push('front-' + shift + i + '.gif');
   art.push('postcards.webp');
@@ -776,6 +778,10 @@ function nextWarmJob() {
 // Lay My Apps out once while it is still invisible, so its first open costs what later opens cost.
 // The row's style does not depend on the screen shown, and content-visibility keeps the result.
 let rehearsed = null, otherShiftWanted = false;
+// A font that loads some other way later (first use in a dialog) also discards the rehearsal: lay the row out again at idle.
+document.fonts.addEventListener('loadingdone', () => {
+  if (rehearsed && nav !== appsRow) { rehearsed = null; scheduleWarm(); }
+});
 function rehearseLibrary() {
   rehearsed = library;
   if (shownLibrary !== library) {

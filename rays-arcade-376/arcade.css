@@ -2,6 +2,9 @@
 @font-face{font-family:Score;src:url(BarlowCondensed-SemiBold.ttf);font-weight:600}
 *{box-sizing:border-box}
 body{margin:0;background:#061127;color:#fff6db;font:1vw Pixel,monospace;overflow:hidden}
+/* Used only by main's own background (My Apps shade). Registered as not inherited: an inherited custom property that
+   changes on main makes every element below it recompute its style when its row is next shown. */
+@property --shade{syntax:'*';inherits:false}
 main{position:absolute;inset:0;--stage-height:41.2vh;--shift-y:0%;background:#060612}
 main.night{--shift-y:100%}
 /* The stage art contains two equal panoramas. Keep it separate from the cabinet sprites. */
@@ -13,7 +16,10 @@ main:not(.library)::before{
 button{font:inherit;color:inherit;outline:0;border:0;padding:0;background:none;cursor:pointer}
 nav{position:absolute;display:flex}
 /* Rows that are not on screen keep their style and layout, so switching screens is a toggle, not a rebuild. */
-nav.away{content-visibility:hidden;visibility:hidden}
+/* Rows not on screen: content-visibility keeps their style and layout without drawing them; z-index keeps the empty
+   box out of pointer hits. No inherited property here (visibility, pointer-events): changing one would restyle every
+   cabinet each time a row is shown (370 elements on the first My Apps open, 66 later; now about 12-17). */
+nav.away{content-visibility:hidden;z-index:-1}
 h1{display:none}
 main nav.dock{inset:var(--stage-height) 0 0}
 main nav.dock button{position:relative;flex:1}
@@ -169,7 +175,10 @@ nav.apps.apps button[data-theme="3"]{background:url(mlb.webp) center/100% 100%}
 #gallery button:hover,#gallery button:focus,#tour:hover{color:#ffdb51}
 
 /* HDMI character select */
-main.inputs{background:repeating-linear-gradient(0deg,#00245712 0 2px,transparent 2px 5px),radial-gradient(ellipse at 50% 45%,#38b6eb,#1857ba 60%,#081747 95%);color:white}
+main.inputs{background:repeating-linear-gradient(0deg,#00245712 0 2px,transparent 2px 5px),radial-gradient(ellipse at 50% 45%,#38b6eb,#1857ba 60%,#081747 95%)}
+/* White text on the HDMI screen is set on its own row and message, not on main: an inherited colour change on main
+   would also mark the hidden My Apps row for restyling. */
+nav.inrow,.inputs #message{color:white}
 .inputs h1{margin:7vh auto 0;font:3.8vw Pixel;letter-spacing:-.1vw;color:#fff9d1;text-shadow:0 .3vw #fb952d,0 .62vw #0c1741}
 nav.inrow{inset:18% 3% 13%;align-items:center;justify-content:safe center;gap:2vw;overflow:auto;padding:0 1vw}
 nav.inrow button{--light:#ed343a;--dark:#961331;position:relative;flex:0 0 20vw;height:32vw;overflow:hidden;border:.32vw solid #122245;box-shadow:0 .4vw #021435;scroll-margin:1vw;background:repeating-conic-gradient(from 4deg at 50% 48%,#fff2 0deg 10deg,transparent 10deg 20deg),linear-gradient(var(--dark),var(--light) 60%,var(--dark));

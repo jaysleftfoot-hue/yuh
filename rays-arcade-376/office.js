@@ -11,8 +11,10 @@ const tvChoices = [
   ['clock','Home clock',['Off','12 hour','24 hour'],'Show the TV’s local time above the party room.'],
   ['dim','Idle dimmer',['Off','1 min','3 min','5 min','10 min'],'Dim the launcher after inactivity. The first button wakes it without opening anything.']
 ];
+// Several of these are read on every remote press: look the choices up by key instead of searching the table.
+const tvChoiceMap = new Map(tvChoices.map(([key,,choices])=>[key,choices]));
 function tvValue(key) {
-  const choices = tvChoices.find(row=>row[0]===key)[2];
+  const choices = tvChoiceMap.get(key);
   const value = preference('tv:'+key);
   return choices.includes(value) ? value : choices[0];
 }
@@ -91,17 +93,35 @@ const office = (() => {
     }
     if (gallery.open) displayPost(0);
   }
+  // Every input re-arms the dimmer. It moves the due time only; the one pending timer checks it when it fires,
+  // so a held arrow does not cancel and recreate a timer on each repeat.
+  let dimAt=0, dimFire=0;
   function armDimmer() {
-    clearTimeout(dimTimer);
     const minutes = parseInt(tvValue('dim'), 10);
-    if (!minutes || covered || document.hidden) return;
-    dimTimer = setTimeout(() => {
-      if (document.hidden || covered) return;
-      document.body.classList.add('asleep');
-      syncFrontRow();
-      clearTimeout(clockTimer);
-      stopAttract();
-    }, minutes * 60000);
+    if (!minutes || covered || document.hidden) {
+      clearTimeout(dimTimer);
+      dimTimer = 0;
+      return;
+    }
+    dimAt = performance.now() + minutes * 60000;
+    if (dimTimer && dimFire <= dimAt) return;
+    clearTimeout(dimTimer);
+    dimFire = dimAt;
+    dimTimer = setTimeout(dimCheck, dimAt - performance.now());
+  }
+  function dimCheck() {
+    dimTimer = 0;
+    if (document.hidden || covered) return;
+    const left = dimAt - performance.now();
+    if (left > 20) {
+      dimFire = dimAt;
+      dimTimer = setTimeout(dimCheck, left);
+      return;
+    }
+    document.body.classList.add('asleep');
+    syncFrontRow();
+    clearTimeout(clockTimer);
+    stopAttract();
   }
   function wake() {
     if (!document.body.classList.contains('asleep')) return false;

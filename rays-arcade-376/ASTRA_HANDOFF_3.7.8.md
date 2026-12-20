@@ -88,7 +88,7 @@ Each of these decodes to about 7.9 MiB: `hall-d.webp`, `hall-n.webp`, `diamond.w
 
 ## Rules (do not break these)
 - **Row selectors.** The three rows are `nav.dock` (Home), `nav.apps` (My Apps) and `nav.inrow` (HDMI).
-  - Inactive rows are hidden with `nav.away{content-visibility:hidden;visibility:hidden}`, so they keep their style and layout.
+  - Inactive rows are hidden with `nav.away{content-visibility:hidden;z-index:-1}` (since 3.8.2; no inherited properties there), so they keep their style and layout. See `ASTRA_HANDOFF_3.8.2.md` for the inherited-property rule.
   - Style a row only through its own class (`main nav.dock button…`, `nav.apps.apps button…`, `.inrow …`).
   - **Do not** add row rules that depend on `main.library`, `main.inputs` or `:not(.library)`. They would restyle hidden rows on every screen change and undo the 3.7.8 speed-up.
   - Header controls (`#label`, `#switch`, `h1`, `#cycle`, `#cams`, `#lg`, and since 3.8.0 the top-right `#corner` with `#settings`, `#clock` and `#seen`) may still use `.library` / `.inputs`. See `ASTRA_HANDOFF_3.8.0_CAMERAS.md`.
