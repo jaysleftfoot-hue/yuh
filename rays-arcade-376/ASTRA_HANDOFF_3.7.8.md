@@ -35,6 +35,8 @@ the `:focus` rules of two cabinets: about 2.8 ms at 4× slowdown, measured with 
 
 A focused tile adds an outline plus a 1 vw blurred `box-shadow`.
 
+Since 3.7.10 each tile is its own GPU layer (`will-change:opacity` in `nav.inrow button`; keep it). Moving between tiles now costs 10 ms by day and 11–14 ms by night, down from 19 and 35–40 ms. Opening HDMI still costs the full amount.
+
 **Suggested fix:** export four pre-cropped tile images at the exact tile size (about 384×614 px at 1080p), with the scanlines and shading
 baked in, e.g. `feed-0.webp` … `feed-3.webp`. Then each tile draws a single image at 100 %.
 - Bake the focus glow into a second set of images, or use a solid outline with no blur.
@@ -66,7 +68,12 @@ Fewer stacked transparent layers mean each pixel is drawn fewer times.
 - Cabinet art `app-d*.webp` / `app-n*.webp` is about 340×650 px and drawn smaller. `second.webp` (2172×724) is a sprite sheet sized by `--sheet`.
 - **Suggested fix:** export cabinet art at its displayed size, and bake the cabinet shadows into it.
 
-### 5. Screen loops
+### 5. Screen loops and the My Apps reel
+- **My Apps reel:** while a reel plays in the focused My Apps cabinet, each GIF frame redraws that cabinet's layer, about 6 ms of raster per second at idle.
+  - Code-side layers were tested and rejected: they blur the pixel-art scaling, or change text rendering on every cabinet.
+  - Fewer reel frames, or a lower frame rate, is the remaining lever.
+- **Settings preview:** a GPU layer on the rotated `.glass` panel was also tested and rejected, because it visibly re-samples the rotation. Pre-baked preview images (priority 3) remain the fix.
+- **Home screen loops:**
 - Each GIF frame (160×166) redraws its tile, about 5.6 ms of raster per second at idle.
 - The YouTube loops (`front-d0/n0.gif`, 96 frames, 192 KiB) are the largest.
 - **Suggested fix:** fewer frames or a lower frame rate for idle-only motion, and a smaller palette. Keep the 160×166 size and the slot order.
