@@ -41,3 +41,14 @@ A step that changes pixels or does not beat noise is reverted, and the report sa
 ## Graphics work (Astra), see ASTRA_HANDOFF_3.7.8.md
 Raster is now the largest per-step cost. Most of it is art and CSS painting: full-screen backdrops, the rotated Settings preview,
 the 18,000 px My Apps strip, and the GIF frame rate. Those are art decisions, so they go to Astra with measured numbers and exact files.
+
+## Outcome (see RELEASE_3.7.8.md)
+1. Loop reuse: done. Home handler p50 4.6 → 3.6 ms.
+2. Focus hand-off: no longer needed. Persistent rows never remove the focused cabinet.
+3. Persistent rows: done, 0 changed pixels.
+   - My Apps open 28.6 → 20.1 ms; Back 25.1 → 14.0 ms.
+   - First open after warm-up 68 → 48 ms.
+   - HDMI tiles are reused.
+4. Deferred other-shift art: done. Idle decoded images 171 → 116 MiB (Day) and 171 → 128 MiB (Night).
+5. Settings open: investigated and kept. Non-modal saves only 3 ms and loses `::backdrop`; a cached closed dialog gives no gain.
+6. Measurement tools: committed.

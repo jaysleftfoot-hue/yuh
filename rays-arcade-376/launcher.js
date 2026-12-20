@@ -3,7 +3,7 @@ const main = document.querySelector('main');
 // the others keep their style and layout under content-visibility, so changing screens re-styles nothing.
 // `nav` is always the row on screen.
 const dockRow = document.querySelector('nav.dock'), appsRow = document.querySelector('nav.apps'), inputsRow = document.querySelector('nav.inrow');
-const rows = [dockRow, appsRow, inputsRow];
+const navRows = [dockRow, appsRow, inputsRow];
 let nav = dockRow;
 function showRow(row) {
   if (nav === row) return;
@@ -781,7 +781,7 @@ const onRowClick = event => {
   const item = event.target.closest('button');
   if (item) activate(item);
 };
-for (const row of rows) {
+for (const row of navRows) {
   row.addEventListener('focusin', onRowFocus);
   row.onpointermove = onRowPointer;
   row.onclick = onRowClick;

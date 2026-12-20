@@ -139,7 +139,7 @@ function toggleAttract() {
   // Turning previews back on queues the screen loops the idle warm-up skipped while they were off.
   scheduleWarm();
 }
-for (const row of rows) {
+for (const row of navRows) {
   row.addEventListener('focusin', scheduleAttract);
   row.addEventListener('focusout', stopAttract);
 }
